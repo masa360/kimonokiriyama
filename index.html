@@ -1318,6 +1318,8 @@
       <label for="treatInput" data-i18n="treatLabel">Guests being dressed</label>
       <select id="treatInput" required></select>
       <p class="field-hint" data-i18n="treatHint">The price is charged per guest being dressed.</p>
+      <!-- カップル割・ファミリー割（2026-12-15）。人数を選ぶ場所で先に知らせる -->
+      <p class="field-hint" data-i18n="discountNote">2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.</p>
 
       <!--
         施術を受ける方の内訳。衣装と担当者の準備に必要なため、
@@ -1364,7 +1366,7 @@
       -->
       <div class="options-box hidden" id="optionsBox">
         <h3 data-i18n="optionsTitle">Add-ons (optional)</h3>
-        <p class="field-hint" data-i18n="optionsNote">For adult women only. Choose how many guests want each add-on. The group discount (10%) does not apply to add-ons.</p>
+        <p class="field-hint" data-i18n="optionsNote">For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.</p>
         <div id="optionsList"></div>
       </div>
     </div>
@@ -1679,10 +1681,11 @@
       summaryAttend: '参加人数',
       summaryTreat: '着付けをされる方',
       summarySubtotal: '小計',
-      summaryDiscount: '団体割引（10%）',
-      discountNote: '3名以上の施術で10%割引',
+      summaryDiscountCouple: 'カップル割（10%）',
+      summaryDiscountFamily: 'ファミリー割（20%）',
+      discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。プラン料金に適用されます。',
       optionsTitle: '追加オプション（任意）',
-      optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。団体割引（10%）はオプションには適用されません。',
+      optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。カップル割・ファミリー割はオプションには適用されません。',
       optionMax: '1組{n}名まで',
       nailSamplesBtn: 'ネイルチップの見本を見る',
       nailNote: '見本の写真です。デザインは当日、ご用意のある中からお選びいただけます。',
@@ -1854,10 +1857,11 @@
       summaryAttend: 'Total visitors',
       summaryTreat: 'Guests dressed',
       summarySubtotal: 'Subtotal',
-      summaryDiscount: 'Group discount (10%)',
-      discountNote: '10% off for 3 or more guests dressed',
+      summaryDiscountCouple: 'Couple discount (10%)',
+      summaryDiscountFamily: 'Family discount (20%)',
+      discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.',
       optionsTitle: 'Add-ons (optional)',
-      optionsNote: 'For adult women only. Choose how many guests want each add-on. The group discount (10%) does not apply to add-ons.',
+      optionsNote: 'For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.',
       optionMax: 'Up to {n} per booking',
       nailSamplesBtn: 'See nail tip samples',
       nailNote: 'Sample photos. On the day you choose your design from those available.',
@@ -2029,10 +2033,11 @@
       summaryAttend: '到店人数',
       summaryTreat: '穿和服人数',
       summarySubtotal: '小计',
-      summaryDiscount: '团体折扣（10%）',
-      discountNote: '3人以上接受服务可享10%折扣',
+      summaryDiscountCouple: '情侣优惠（9折）',
+      summaryDiscountFamily: '家庭优惠（8折）',
+      discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。适用于套餐费用。',
       optionsTitle: '附加项目（可选）',
-      optionsNote: '仅限成年女性。请选择需要的人数。团体折扣（10%）不适用于附加项目。',
+      optionsNote: '仅限成年女性。请选择需要的人数。情侣优惠与家庭优惠不适用于附加项目。',
       optionMax: '每组最多{n}位',
       nailSamplesBtn: '查看美甲贴片样品',
       nailNote: '样品照片。款式请于当天从现有的中挑选。',
@@ -2204,10 +2209,11 @@
       summaryAttend: '到店人數',
       summaryTreat: '穿和服人數',
       summarySubtotal: '小計',
-      summaryDiscount: '團體折扣（10%）',
-      discountNote: '3人以上接受服務可享10%折扣',
+      summaryDiscountCouple: '情侶優惠（9折）',
+      summaryDiscountFamily: '家庭優惠（8折）',
+      discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。適用於方案費用。',
       optionsTitle: '附加項目（選填）',
-      optionsNote: '僅限成年女性。請選擇需要的人數。團體折扣（10%）不適用於附加項目。',
+      optionsNote: '僅限成年女性。請選擇需要的人數。情侶優惠與家庭優惠不適用於附加項目。',
       optionMax: '每組最多{n}位',
       nailSamplesBtn: '查看美甲貼片樣品',
       nailNote: '樣品照片。款式請於當天從現有的中挑選。',
@@ -2379,10 +2385,11 @@
       summaryAttend: '방문 인원',
       summaryTreat: '기모노 착용 인원',
       summarySubtotal: '소계',
-      summaryDiscount: '단체 할인 (10%)',
-      discountNote: '3명 이상 착장 시 10% 할인',
+      summaryDiscountCouple: '커플 할인 (10%)',
+      summaryDiscountFamily: '패밀리 할인 (20%)',
+      discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 플랜 요금에 적용됩니다.',
       optionsTitle: '추가 옵션 (선택)',
-      optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요. 단체 할인(10%)은 옵션에는 적용되지 않습니다.',
+      optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요. 커플 할인·패밀리 할인은 옵션에는 적용되지 않습니다.',
       optionMax: '1팀 최대 {n}명',
       nailSamplesBtn: '네일 팁 샘플 보기',
       nailNote: '샘플 사진입니다. 디자인은 당일 준비된 것 중에서 고르실 수 있습니다.',
@@ -2554,10 +2561,11 @@
       summaryAttend: 'Visiteurs',
       summaryTreat: 'Personnes habillées',
       summarySubtotal: 'Sous-total',
-      summaryDiscount: 'Remise groupe (10\u00a0%)',
-      discountNote: '10\u00a0% de remise à partir de 3 personnes habillées',
+      summaryDiscountCouple: 'Remise couple (10\u00a0%)',
+      summaryDiscountFamily: 'Remise famille (20\u00a0%)',
+      discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Sur le prix des formules.',
       optionsTitle: 'Options supplémentaires (facultatif)',
-      optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées. La remise groupe (10\u00a0%) ne s\'applique pas aux options.',
+      optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées. Les remises couple et famille ne s\'appliquent pas aux options.',
       optionMax: 'Jusqu\'à {n} par réservation',
       nailSamplesBtn: 'Voir les échantillons de faux ongles',
       nailNote: 'Photos d\'échantillons. Le jour même, vous choisissez le modèle parmi ceux disponibles.',
@@ -2785,12 +2793,27 @@
   var nailAvailable = [];
 
   /**
-   * 団体割引（家族割）。
-   * 2026-08-27 の打ち合わせで決定：施術3名以上で合計から10%引き。
-   * 端数は切り捨て。
+   * カップル割・ファミリー割（2026-12-15 美容室から依頼）。
+   *   カップル割   … 施術2名で、プラン料金の合計から10%引き
+   *   ファミリー割 … 施術3名以上で、プラン料金の合計から20%引き
+   * それまでの団体割引（施術3名以上で10%）は、ファミリー割に置き換えた。
+   * 併用はしない（人数でどちらか1つ）。端数は切り捨て。オプションは対象外。
+   * GAS（Code.gs の DISCOUNTS）と同じ値にしておくこと。金額はGAS側で計算し直す。
+   * 上から順に見て、最初に当てはまったものを使う。maxTreat が null なら上限なし。
    */
-  var GROUP_DISCOUNT_MIN = 3;
-  var GROUP_DISCOUNT_RATE = 0.1;
+  var DISCOUNTS = [
+    { id: 'family', minTreat: 3, maxTreat: null, rate: 0.2, labelKey: 'summaryDiscountFamily' },
+    { id: 'couple', minTreat: 2, maxTreat: 2,    rate: 0.1, labelKey: 'summaryDiscountCouple' },
+  ];
+
+  /** 施術人数から使う割引を1つ選ぶ。当てはまらなければ null */
+  function pickDiscount(treatCount) {
+    for (var i = 0; i < DISCOUNTS.length; i++) {
+      var d = DISCOUNTS[i];
+      if (treatCount >= d.minTreat && (d.maxTreat === null || treatCount <= d.maxTreat)) return d;
+    }
+    return null;
+  }
 
   var MENU_FEATURES = {
     taiken: ['featDressLight', 'featNoHair', 'featNoMakeup', 'featWomenOnly'],
@@ -3847,21 +3870,22 @@
   /**
    * 料金を計算する。
    * 対象は施術を受ける人数のみ。付き添いは無料。
-   * 3名以上の施術で10%割引（端数は切り捨て）。
+   * 2名でカップル割10%、3名以上でファミリー割20%（端数は切り捨て）。
    */
   function calcPrice(menu, treatCount) {
     var subtotal = menu.priceInclTax * treatCount;
-    var discount = treatCount >= GROUP_DISCOUNT_MIN
-      ? Math.floor(subtotal * GROUP_DISCOUNT_RATE)
-      : 0;
-    return { subtotal: subtotal, discount: discount, total: subtotal - discount };
+    var d = pickDiscount(treatCount);
+    var discount = d ? Math.floor(subtotal * d.rate) : 0;
+    return { subtotal: subtotal, discount: discount, discountType: d ? d.id : '',
+             total: subtotal - discount };
   }
 
   /**
    * 混在を含む料金を計算する。
    *
-   * 区分ごとの単価を足し上げ、割引は「合計から」10%
+   * 区分ごとの単価を足し上げ、割引は「合計から」掛ける
    * （2026-08-31 決定。プランごとに分けて掛けない）。
+   * 2名＝カップル割10%、3名以上＝ファミリー割20%（2026-12-15）。
    */
   function calcPartyPrice() {
     var rows = getPartyBreakdown();
@@ -3874,13 +3898,13 @@
       treat += r.count;
     });
     // 割引はプラン料金の合計にだけ掛ける。オプションは定価のまま足す（2026-10-29 決定）
-    var discount = treat >= GROUP_DISCOUNT_MIN
-      ? Math.floor(subtotal * GROUP_DISCOUNT_RATE)
-      : 0;
+    var d = pickDiscount(treat);
+    var discount = d ? Math.floor(subtotal * d.rate) : 0;
     var options = getOptionRows();
     var optionsTotal = 0;
     options.forEach(function (o) { optionsTotal += o.amount; });
-    return { subtotal: subtotal, discount: discount, optionsTotal: optionsTotal,
+    return { subtotal: subtotal, discount: discount, discountType: d ? d.id : '',
+             discountLabelKey: d ? d.labelKey : '', optionsTotal: optionsTotal,
              total: subtotal - discount + optionsTotal,
              treat: treat, rows: rows, options: options };
   }
@@ -4193,7 +4217,7 @@
           + price.subtotal.toLocaleString() + t('priceUnitPlain') + '</span></div>';
       if (price.discount > 0) {
         priceRows +=
-          '<div class="summary-row"><span>' + t('summaryDiscount') + '</span><span>-'
+          '<div class="summary-row"><span>' + t(price.discountLabelKey) + '</span><span>-'
             + price.discount.toLocaleString() + t('priceUnitPlain') + '</span></div>';
       }
     }
@@ -4308,6 +4332,8 @@
       attrAdultM: parseInt(el.attrAdultMInput.value, 10) || 0,
       attrChild: parseInt(el.attrChildInput.value, 10) || 0,
       discount: price.discount,
+      // 割引の種類（couple / family / 空）。記録用。金額はGASが計算し直す
+      discountType: price.discountType,
       totalPrice: price.total,
       // 追加オプション { wig: 2 }。選んでいなければ空。
       // 金額は送らない（サーバーが単価から計算し直す）
