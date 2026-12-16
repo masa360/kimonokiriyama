@@ -1331,7 +1331,7 @@
       <select id="treatInput" required></select>
       <p class="field-hint" data-i18n="treatHint">The price is charged per guest being dressed.</p>
       <!-- カップル割・ファミリー割（2026-12-15）。人数を選ぶ場所で先に知らせる -->
-      <p class="field-hint" data-i18n="discountNote">2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).</p>
+      <p class="field-hint" data-i18n="discountNote">Bookings via a vacation rental (minpaku) or guesthouse: 2 guests dressed get a 10% couple discount, 3 or more a 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).</p>
       <!-- 人数を選んだらすぐ、どの割引になるか（プランを選んでいれば割引額も）を出す（2026-12-16） -->
       <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
 
@@ -1429,6 +1429,19 @@
                placeholder="90 1234 5678">
       </div>
       <p class="field-hint" data-i18n="phoneHint">Enter your mobile number without the leading zero.</p>
+
+      <!--
+        紹介先（何経由で知ったか）。2026-12-16 追加。
+        カップル割・ファミリー割は「民泊」経由のときだけ掛かる（2026-12-16 決定）。
+        民泊名は割引の確認用に、民泊を選んだときだけ必須で聞く。
+      -->
+      <label for="referralInput" data-i18n="referralLabel">How did you hear about us?</label>
+      <select id="referralInput" required></select>
+      <div class="hidden" id="minpakuRow">
+        <label for="minpakuNameInput" data-i18n="minpakuNameLabel">Name of your vacation rental / guesthouse</label>
+        <input type="text" id="minpakuNameInput" maxlength="100" autocomplete="off">
+        <p class="field-hint" data-i18n="minpakuNameHint">We use this to confirm your discount and may check it on the day.</p>
+      </div>
 
       <!--
         ホテル宿泊者かどうか。
@@ -1697,8 +1710,22 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: 'カップル割（10%）',
       summaryDiscountFamily: 'ファミリー割（20%）',
-      discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。本格着付けプランの料金にだけ適用されます（和装体験プランは割引なし）。',
-      menuDiscountBubble: '2名で10%OFF・3名以上で20%OFF',
+      discountNote: '民泊からのご予約で、着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。本格着付けプランの料金にだけ適用されます（和装体験プランは割引なし）。',
+      menuDiscountBubble: '民泊経由で2名10%・3名以上20%OFF',
+      referralLabel: '当サービスを何で知りましたか？',
+      referralPlaceholder: '選択してください',
+      referral_minpaku: '民泊・ゲストハウス',
+      referral_hotel: 'KKRホテル大阪',
+      referral_sns: 'SNS（Instagramなど）',
+      referral_search: 'ネット検索',
+      referral_travel: '旅行予約サイト',
+      referral_friend: '知人の紹介',
+      referral_other: 'その他',
+      minpakuNameLabel: '民泊・ゲストハウスの名前',
+      minpakuNameHint: '割引の確認に使います。当日確認させていただくことがあります。',
+      errNeedReferral: '当サービスを何で知ったかを選んでください。',
+      errNeedMinpaku: '民泊・ゲストハウスの名前を入力してください。',
+      discountLiveIfMinpaku: '民泊経由のご予約なら、',
       discountLiveCouple: '本格着付けの方はカップル割（10%引き）になります',
       discountLiveFamily: '本格着付けの方はファミリー割（20%引き）になります',
       discountLiveAmount: '（−{amount}）',
@@ -1877,8 +1904,22 @@
       summarySubtotal: 'Subtotal',
       summaryDiscountCouple: 'Couple discount (10%)',
       summaryDiscountFamily: 'Family discount (20%)',
-      discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).',
-      menuDiscountBubble: '10% off for 2 · 20% off for 3+',
+      discountNote: 'Bookings via a vacation rental (minpaku) or guesthouse: 2 guests dressed get a 10% couple discount, 3 or more a 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).',
+      menuDiscountBubble: 'Via vacation rental: 10% off for 2 · 20% off for 3+',
+      referralLabel: 'How did you hear about us?',
+      referralPlaceholder: 'Please select',
+      referral_minpaku: 'Vacation rental / guesthouse',
+      referral_hotel: 'KKR Hotel Osaka',
+      referral_sns: 'Social media (Instagram etc.)',
+      referral_search: 'Web search',
+      referral_travel: 'Travel booking site',
+      referral_friend: 'Friend or family',
+      referral_other: 'Other',
+      minpakuNameLabel: 'Name of your vacation rental / guesthouse',
+      minpakuNameHint: 'We use this to confirm your discount and may check it on the day.',
+      errNeedReferral: 'Please tell us how you heard about us.',
+      errNeedMinpaku: 'Please enter the name of your vacation rental or guesthouse.',
+      discountLiveIfMinpaku: 'Booking via your vacation rental: ',
       discountLiveCouple: 'Couple discount (10% off) on Full Kimono Dressing',
       discountLiveFamily: 'Family discount (20% off) on Full Kimono Dressing',
       discountLiveAmount: ' (you save {amount})',
@@ -2057,8 +2098,22 @@
       summarySubtotal: '小计',
       summaryDiscountCouple: '情侣优惠（9折）',
       summaryDiscountFamily: '家庭优惠（8折）',
-      discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。仅适用于正式和服着装套餐（和服体验套餐不打折）。',
-      menuDiscountBubble: '2人9折・3人以上8折',
+      discountNote: '通过民宿预订时，2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。仅适用于正式和服着装套餐（和服体验套餐不打折）。',
+      menuDiscountBubble: '民宿预订：2人9折・3人以上8折',
+      referralLabel: '您是通过什么途径了解到我们的？',
+      referralPlaceholder: '请选择',
+      referral_minpaku: '民宿・民泊',
+      referral_hotel: 'KKR大阪酒店',
+      referral_sns: '社交媒体（Instagram等）',
+      referral_search: '网络搜索',
+      referral_travel: '旅行预订网站',
+      referral_friend: '朋友介绍',
+      referral_other: '其他',
+      minpakuNameLabel: '民宿名称',
+      minpakuNameHint: '用于确认优惠，当天可能会进行确认。',
+      errNeedReferral: '请选择您了解我们的途径。',
+      errNeedMinpaku: '请输入民宿名称。',
+      discountLiveIfMinpaku: '通过民宿预订时，',
       discountLiveCouple: '正式和服着装享情侣优惠（9折）',
       discountLiveFamily: '正式和服着装享家庭优惠（8折）',
       discountLiveAmount: '（优惠{amount}）',
@@ -2237,8 +2292,22 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: '情侶優惠（9折）',
       summaryDiscountFamily: '家庭優惠（8折）',
-      discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。僅適用於正式和服著裝方案（和服體驗方案不打折）。',
-      menuDiscountBubble: '2人9折・3人以上8折',
+      discountNote: '透過民宿預約時，2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。僅適用於正式和服著裝方案（和服體驗方案不打折）。',
+      menuDiscountBubble: '民宿預約：2人9折・3人以上8折',
+      referralLabel: '您是透過什麼管道得知我們的？',
+      referralPlaceholder: '請選擇',
+      referral_minpaku: '民宿・民泊',
+      referral_hotel: 'KKR大阪飯店',
+      referral_sns: '社群媒體（Instagram等）',
+      referral_search: '網路搜尋',
+      referral_travel: '旅遊訂房網站',
+      referral_friend: '朋友介紹',
+      referral_other: '其他',
+      minpakuNameLabel: '民宿名稱',
+      minpakuNameHint: '用於確認優惠，當天可能會進行確認。',
+      errNeedReferral: '請選擇您得知我們的管道。',
+      errNeedMinpaku: '請輸入民宿名稱。',
+      discountLiveIfMinpaku: '透過民宿預約時，',
       discountLiveCouple: '正式和服著裝享情侶優惠（9折）',
       discountLiveFamily: '正式和服著裝享家庭優惠（8折）',
       discountLiveAmount: '（優惠{amount}）',
@@ -2417,8 +2486,22 @@
       summarySubtotal: '소계',
       summaryDiscountCouple: '커플 할인 (10%)',
       summaryDiscountFamily: '패밀리 할인 (20%)',
-      discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 정통 기모노 착장 플랜 요금에만 적용됩니다(기모노 체험 플랜은 할인 없음).',
-      menuDiscountBubble: '2명 10% · 3명 이상 20% 할인',
+      discountNote: '민박을 통해 예약하시면 기모노를 입는 분이 2명일 때 커플 할인 10%, 3명 이상일 때 패밀리 할인 20%가 정통 기모노 착장 플랜 요금에만 적용됩니다(기모노 체험 플랜은 할인 없음).',
+      menuDiscountBubble: '민박 예약: 2명 10% · 3명 이상 20% 할인',
+      referralLabel: '저희를 어떻게 알게 되셨나요?',
+      referralPlaceholder: '선택해 주세요',
+      referral_minpaku: '민박·게스트하우스',
+      referral_hotel: 'KKR 호텔 오사카',
+      referral_sns: 'SNS(인스타그램 등)',
+      referral_search: '인터넷 검색',
+      referral_travel: '여행 예약 사이트',
+      referral_friend: '지인 소개',
+      referral_other: '기타',
+      minpakuNameLabel: '민박·게스트하우스 이름',
+      minpakuNameHint: '할인 확인에 사용하며, 당일 확인할 수 있습니다.',
+      errNeedReferral: '저희를 알게 된 경로를 선택해 주세요.',
+      errNeedMinpaku: '민박·게스트하우스 이름을 입력해 주세요.',
+      discountLiveIfMinpaku: '민박을 통한 예약이면 ',
       discountLiveCouple: '정통 기모노 착장은 커플 할인(10%)이 적용됩니다',
       discountLiveFamily: '정통 기모노 착장은 패밀리 할인(20%)이 적용됩니다',
       discountLiveAmount: ' ({amount} 할인)',
@@ -2597,8 +2680,22 @@
       summarySubtotal: 'Sous-total',
       summaryDiscountCouple: 'Remise couple (10\u00a0%)',
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
-      discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Uniquement sur la formule Habillage Kimono Complet (pas de remise sur la formule Expérience Kimono).',
-      menuDiscountBubble: '2 pers.\u00a0: −10\u00a0% · 3 et plus\u00a0: −20\u00a0%',
+      discountNote: 'Réservation via une location de vacances (minpaku) ou maison d\'hôtes : 2 personnes habillées, remise couple de 10 % ; 3 ou plus, remise famille de 20 %. Uniquement sur la formule Habillage Kimono Complet (pas de remise sur la formule Expérience Kimono).',
+      menuDiscountBubble: 'Via location : −10 % à 2 · −20 % dès 3',
+      referralLabel: 'Comment nous avez-vous connus ?',
+      referralPlaceholder: 'Veuillez choisir',
+      referral_minpaku: 'Location de vacances / maison d\'hôtes',
+      referral_hotel: 'KKR Hotel Osaka',
+      referral_sns: 'Réseaux sociaux (Instagram, etc.)',
+      referral_search: 'Recherche sur Internet',
+      referral_travel: 'Site de réservation de voyage',
+      referral_friend: 'Recommandation d\'un proche',
+      referral_other: 'Autre',
+      minpakuNameLabel: 'Nom de votre location / maison d\'hôtes',
+      minpakuNameHint: 'Nous l\'utilisons pour vérifier la remise, éventuellement sur place.',
+      errNeedReferral: 'Veuillez indiquer comment vous nous avez connus.',
+      errNeedMinpaku: 'Veuillez indiquer le nom de votre location ou maison d\'hôtes.',
+      discountLiveIfMinpaku: 'Réservation via votre location : ',
       discountLiveCouple: 'Remise couple (10\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveFamily: 'Remise famille (20\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveAmount: ' (économie de {amount})',
@@ -2848,6 +2945,11 @@
   // 割引を掛けるプラン（2026-12-16 決定。和装体験 22,000円は割引なし）
   var DISCOUNT_MENU_ID = 'honkaku';
 
+  /** 紹介先が民泊か。カップル割・ファミリー割は民泊経由だけ（2026-12-16 決定） */
+  function isMinpakuReferral() {
+    return !!(el.referralInput && el.referralInput.value === 'minpaku');
+  }
+
   function pickDiscount(treatCount) {
     for (var i = 0; i < DISCOUNTS.length; i++) {
       var d = DISCOUNTS[i];
@@ -2981,6 +3083,9 @@
     hotelGuestInput: document.getElementById('hotelGuestInput'),
     hotelRoomInput: document.getElementById('hotelRoomInput'),
     hotelRoomRow: document.getElementById('hotelRoomRow'),
+    referralInput: document.getElementById('referralInput'),
+    minpakuRow: document.getElementById('minpakuRow'),
+    minpakuNameInput: document.getElementById('minpakuNameInput'),
     attrAdultFPlan: document.getElementById('attrAdultFPlan'),
     attrAdultMPlan: document.getElementById('attrAdultMPlan'),
     attrChildPlan: document.getElementById('attrChildPlan'),
@@ -3135,6 +3240,8 @@
       node.textContent = t(key);
     });
     el.submitBtn.querySelector('span').textContent = t('submitBtn');
+    // 紹介先の選択肢も言語に合わせる（初期化前は REFERRAL_IDS がまだ無い）
+    if (el.referralInput && REFERRAL_IDS) renderReferralOptions();
   }
 
   // ==========================================================
@@ -3904,6 +4011,29 @@
   // input と change の両方を拾う。端末や入力方式（日本語IME、
   // 自動入力）によって、どちらが飛ぶかが変わるため。
   el.hotelRoomInput.addEventListener('input', renderSummary);
+
+  // 紹介先（2026-12-16）。言語を切り替えても選んだ値は残す
+  var REFERRAL_IDS = ['minpaku', 'hotel', 'sns', 'search', 'travel', 'friend', 'other'];
+  function renderReferralOptions() {
+    var cur = el.referralInput.value;
+    el.referralInput.innerHTML = '';
+    var ph = document.createElement('option');
+    ph.value = ''; ph.textContent = t('referralPlaceholder');
+    el.referralInput.appendChild(ph);
+    REFERRAL_IDS.forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id; o.textContent = t('referral_' + id);
+      el.referralInput.appendChild(o);
+    });
+    el.referralInput.value = cur;
+  }
+  renderReferralOptions();
+  el.referralInput.addEventListener('change', function () {
+    var isMinpaku = el.referralInput.value === 'minpaku';
+    el.minpakuRow.classList.toggle('hidden', !isMinpaku);
+    if (!isMinpaku) el.minpakuNameInput.value = '';
+    renderSummary();
+  });
   el.hotelRoomInput.addEventListener('change', renderSummary);
 
   function getAttrSum() {
@@ -3919,7 +4049,7 @@
    */
   function calcPrice(menu, treatCount) {
     var subtotal = menu.priceInclTax * treatCount;
-    var d = (menu.id === DISCOUNT_MENU_ID) ? pickDiscount(treatCount) : null;
+    var d = (menu.id === DISCOUNT_MENU_ID && isMinpakuReferral()) ? pickDiscount(treatCount) : null;
     var discount = d ? Math.floor(subtotal * d.rate) : 0;
     if (!discount) d = null;
     return { subtotal: subtotal, discount: discount, discountType: d ? d.id : '',
@@ -3947,7 +4077,7 @@
     });
     // 割引の人数は着付けをする全員で数え、掛けるのは本格着付けの料金だけ
     // （2026-12-16 決定。和装体験プランは割引なし）。オプションは定価のまま足す。
-    var d = pickDiscount(treat);
+    var d = isMinpakuReferral() ? pickDiscount(treat) : null;
     var discount = d ? Math.floor(discountBase * d.rate) : 0;
     if (!discount) d = null;
     var options = getOptionRows();
@@ -3957,6 +4087,13 @@
              discountLabelKey: d ? d.labelKey : '', optionsTotal: optionsTotal,
              total: subtotal - discount + optionsTotal,
              treat: treat, rows: rows, options: options };
+  }
+
+  /** 紹介先を民泊とみなしたときの料金（人数の下の案内行用） */
+  function calcPartyPriceAsMinpaku() {
+    var cur = el.referralInput.value;
+    el.referralInput.value = 'minpaku';
+    try { return calcPartyPrice(); } finally { el.referralInput.value = cur; }
   }
 
   // ==========================================================
@@ -4230,9 +4367,18 @@
       el.discountLive.classList.add('hidden');
       return;
     }
+    var ref = el.referralInput ? el.referralInput.value : '';
+    if (ref && ref !== 'minpaku') {
+      el.discountLive.textContent = '';
+      el.discountLive.classList.add('hidden');
+      return;
+    }
     var msg = t(d.id === 'family' ? 'discountLiveFamily' : 'discountLiveCouple');
+    if (!ref) {
+      msg = t('discountLiveIfMinpaku') + msg;
+    }
     if (state.selectedMenu && rows.length) {
-      var p = calcPartyPrice();
+      var p = ref ? calcPartyPrice() : calcPartyPriceAsMinpaku();
       // 和装体験だけのときは割引がないので出さない
       if (!p.discount && p.treat === treat) { el.discountLive.textContent = ''; el.discountLive.classList.add('hidden'); return; }
       if (p.discount > 0 && p.treat === treat) {
@@ -4379,6 +4525,11 @@
 
     // 未入力だと parseInt が NaN になり、|| 0 で「0歳」として送られてしまう。
     // 空欄と0歳を区別して弾く。
+    var referral = el.referralInput.value;
+    if (!referral) return showFormError(t('errNeedReferral'));
+    var minpakuName = el.minpakuNameInput.value.trim();
+    if (referral === 'minpaku' && !minpakuName) return showFormError(t('errNeedMinpaku'));
+
     var ageRaw = el.ageInput.value.trim();
     var age = parseInt(ageRaw, 10);
     if (ageRaw === '' || isNaN(age) || age < 1 || age > 120) {
@@ -4431,6 +4582,9 @@
       hotelGuest: el.hotelGuestInput.checked,
       hotelRoom: el.hotelRoomInput.value.trim(),
       request: el.requestInput.value.trim(),
+      // 紹介先と民泊名（2026-12-16）。割引は民泊のときだけ、GASも同じ判定で計算し直す
+      referral: referral,
+      minpakuName: referral === 'minpaku' ? minpakuName : '',
       datetime: toJstIso(state.selectedSlot),
       lang: state.lang,
       website: el.websiteInput.value, // ハニーポット
