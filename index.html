@@ -1186,6 +1186,16 @@
   /* 割引を入力前に見せる（2026-12-16） */
   .couple-note .couple-discount { margin: 10px 0 0; font-weight: 700; color: var(--color-accent); line-height: 1.6; }
   .discount-live { margin: 4px 0 0; font-weight: 700; color: var(--color-accent); }
+  /* プランの料金のすぐ下の吹き出し。上向きの小さな三角で料金を指す（2026-12-16） */
+  .menu-option .discount-bubble {
+    position: relative; display: inline-block; margin: 9px 0 4px; padding: 3px 11px;
+    border-radius: 12px; background: var(--color-accent); color: #fff;
+    font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.6;
+  }
+  .menu-option .discount-bubble::before {
+    content: ''; position: absolute; top: -6px; left: 20px;
+    border: 6px solid transparent; border-top: 0; border-bottom-color: var(--color-accent);
+  }
   /* もっと知る（2026-11-10）。読み物（上）と、押すところ（下）を分ける。下はぜんぶボタンの形 */
   .intro-actions { margin: 28px 0 4px; }
   .actions-head {
@@ -1692,6 +1702,7 @@
       summaryDiscountFamily: 'ファミリー割（20%）',
       discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。プラン料金に適用されます。',
       coupleDiscount: '2名でカップル割10%OFF・3名以上でファミリー割20%OFF（プラン料金）',
+      menuDiscountBubble: '2名で10%OFF・3名以上で20%OFF',
       discountLiveCouple: 'カップル割（10%引き）が適用されます',
       discountLiveFamily: 'ファミリー割（20%引き）が適用されます',
       discountLiveAmount: '（−{amount}）',
@@ -1872,6 +1883,7 @@
       summaryDiscountFamily: 'Family discount (20%)',
       discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.',
       coupleDiscount: '2 guests: 10% couple discount · 3 or more: 20% family discount (plan prices)',
+      menuDiscountBubble: '10% off for 2 · 20% off for 3+',
       discountLiveCouple: 'Couple discount (10% off) applies',
       discountLiveFamily: 'Family discount (20% off) applies',
       discountLiveAmount: ' (you save {amount})',
@@ -2052,6 +2064,7 @@
       summaryDiscountFamily: '家庭优惠（8折）',
       discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。适用于套餐费用。',
       coupleDiscount: '2人享情侣优惠9折・3人以上享家庭优惠8折（套餐费用）',
+      menuDiscountBubble: '2人9折・3人以上8折',
       discountLiveCouple: '适用情侣优惠（9折）',
       discountLiveFamily: '适用家庭优惠（8折）',
       discountLiveAmount: '（优惠{amount}）',
@@ -2232,6 +2245,7 @@
       summaryDiscountFamily: '家庭優惠（8折）',
       discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。適用於方案費用。',
       coupleDiscount: '2人享情侶優惠9折・3人以上享家庭優惠8折（方案費用）',
+      menuDiscountBubble: '2人9折・3人以上8折',
       discountLiveCouple: '適用情侶優惠（9折）',
       discountLiveFamily: '適用家庭優惠（8折）',
       discountLiveAmount: '（優惠{amount}）',
@@ -2412,6 +2426,7 @@
       summaryDiscountFamily: '패밀리 할인 (20%)',
       discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 플랜 요금에 적용됩니다.',
       coupleDiscount: '2명 커플 할인 10% · 3명 이상 패밀리 할인 20% (플랜 요금)',
+      menuDiscountBubble: '2명 10% · 3명 이상 20% 할인',
       discountLiveCouple: '커플 할인(10%)이 적용됩니다',
       discountLiveFamily: '패밀리 할인(20%)이 적용됩니다',
       discountLiveAmount: ' ({amount} 할인)',
@@ -2592,6 +2607,7 @@
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
       discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Sur le prix des formules.',
       coupleDiscount: '2 personnes\u00a0: remise couple de 10\u00a0% · 3 et plus\u00a0: remise famille de 20\u00a0% (prix des formules)',
+      menuDiscountBubble: '2 pers.\u00a0: −10\u00a0% · 3 et plus\u00a0: −20\u00a0%',
       discountLiveCouple: 'Remise couple (10\u00a0%) appliquée',
       discountLiveFamily: 'Remise famille (20\u00a0%) appliquée',
       discountLiveAmount: ' (économie de {amount})',
@@ -3256,6 +3272,8 @@
         '<div class="name">' + (MENU_NAMES[menuId] ? MENU_NAMES[menuId][state.lang] || MENU_NAMES[menuId].en : menuId) + '</div>' +
         '<div class="price">' + menu.priceInclTax.toLocaleString() + t('priceUnit')
           + ' <small class="per-person">' + t('perPerson') + '</small></div>' +
+        // 割引は料金のすぐ下で知らせる（2026-12-16 藤田さん案）
+        '<div class="discount-bubble">' + t('menuDiscountBubble') + '</div>' +
         '<div class="duration">' + t('durationLabel').replace('{min}', String(serviceMinutes)) + '</div>' +
         '<ul class="menu-features">' + featureHtml + '</ul>' +
         '<div class="lead-note">' + leadNote + '</div>'
