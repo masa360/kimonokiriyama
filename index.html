@@ -1185,16 +1185,6 @@
   .couple-note .couple-body { margin: 0; line-height: 1.7; }
   /* 割引を入力前に見せる（2026-12-16） */
   .discount-live { margin: 4px 0 0; font-weight: 700; color: var(--color-accent); }
-  /* プランの料金のすぐ下の吹き出し。上向きの小さな三角で料金を指す（2026-12-16） */
-  .menu-option .discount-bubble {
-    position: relative; display: inline-block; margin: 9px 0 4px; padding: 3px 11px;
-    border-radius: 12px; background: var(--color-accent); color: #fff;
-    font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.6;
-  }
-  .menu-option .discount-bubble::before {
-    content: ''; position: absolute; top: -6px; left: 20px;
-    border: 6px solid transparent; border-top: 0; border-bottom-color: var(--color-accent);
-  }
   /* もっと知る（2026-11-10）。読み物（上）と、押すところ（下）を分ける。下はぜんぶボタンの形 */
   .intro-actions { margin: 28px 0 4px; }
   .actions-head {
@@ -1711,7 +1701,6 @@
       summaryDiscountCouple: 'カップル割（10%）',
       summaryDiscountFamily: 'ファミリー割（20%）',
       discountNote: '民泊からのご予約で、着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。本格着付けプランの料金にだけ適用されます（和装体験プランは割引なし）。',
-      menuDiscountBubble: '民泊経由で2名10%・3名以上20%OFF',
       referralLabel: '当サービスを何で知りましたか？',
       referralPlaceholder: '選択してください',
       referral_minpaku: '民泊・ゲストハウス',
@@ -1905,7 +1894,6 @@
       summaryDiscountCouple: 'Couple discount (10%)',
       summaryDiscountFamily: 'Family discount (20%)',
       discountNote: 'Bookings via a vacation rental (minpaku) or guesthouse: 2 guests dressed get a 10% couple discount, 3 or more a 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).',
-      menuDiscountBubble: 'Via vacation rental: 10% off for 2 · 20% off for 3+',
       referralLabel: 'How did you hear about us?',
       referralPlaceholder: 'Please select',
       referral_minpaku: 'Vacation rental / guesthouse',
@@ -2099,7 +2087,6 @@
       summaryDiscountCouple: '情侣优惠（9折）',
       summaryDiscountFamily: '家庭优惠（8折）',
       discountNote: '通过民宿预订时，2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。仅适用于正式和服着装套餐（和服体验套餐不打折）。',
-      menuDiscountBubble: '民宿预订：2人9折・3人以上8折',
       referralLabel: '您是通过什么途径了解到我们的？',
       referralPlaceholder: '请选择',
       referral_minpaku: '民宿・民泊',
@@ -2293,7 +2280,6 @@
       summaryDiscountCouple: '情侶優惠（9折）',
       summaryDiscountFamily: '家庭優惠（8折）',
       discountNote: '透過民宿預約時，2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。僅適用於正式和服著裝方案（和服體驗方案不打折）。',
-      menuDiscountBubble: '民宿預約：2人9折・3人以上8折',
       referralLabel: '您是透過什麼管道得知我們的？',
       referralPlaceholder: '請選擇',
       referral_minpaku: '民宿・民泊',
@@ -2487,7 +2473,6 @@
       summaryDiscountCouple: '커플 할인 (10%)',
       summaryDiscountFamily: '패밀리 할인 (20%)',
       discountNote: '민박을 통해 예약하시면 기모노를 입는 분이 2명일 때 커플 할인 10%, 3명 이상일 때 패밀리 할인 20%가 정통 기모노 착장 플랜 요금에만 적용됩니다(기모노 체험 플랜은 할인 없음).',
-      menuDiscountBubble: '민박 예약: 2명 10% · 3명 이상 20% 할인',
       referralLabel: '저희를 어떻게 알게 되셨나요?',
       referralPlaceholder: '선택해 주세요',
       referral_minpaku: '민박·게스트하우스',
@@ -2681,7 +2666,6 @@
       summaryDiscountCouple: 'Remise couple (10\u00a0%)',
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
       discountNote: 'Réservation via une location de vacances (minpaku) ou maison d\'hôtes : 2 personnes habillées, remise couple de 10 % ; 3 ou plus, remise famille de 20 %. Uniquement sur la formule Habillage Kimono Complet (pas de remise sur la formule Expérience Kimono).',
-      menuDiscountBubble: 'Via location : −10 % à 2 · −20 % dès 3',
       referralLabel: 'Comment nous avez-vous connus ?',
       referralPlaceholder: 'Veuillez choisir',
       referral_minpaku: 'Location de vacances / maison d\'hôtes',
@@ -3373,9 +3357,7 @@
         '<div class="name">' + (MENU_NAMES[menuId] ? MENU_NAMES[menuId][state.lang] || MENU_NAMES[menuId].en : menuId) + '</div>' +
         '<div class="price">' + menu.priceInclTax.toLocaleString() + t('priceUnit')
           + ' <small class="per-person">' + t('perPerson') + '</small></div>' +
-        // 割引は料金のすぐ下で知らせる（2026-12-16 藤田さん案）
-        // 割引は本格着付けだけ（2026-12-16 藤田さん。和装体験22,000円は割引なし）
-        (menuId === 'honkaku' ? '<div class="discount-bubble">' + t('menuDiscountBubble') + '</div>' : '') +
+        // 割引の吹き出しは外した（2026-12-16 藤田さん。割引は民泊経由だけになったため）
         '<div class="duration">' + t('durationLabel').replace('{min}', String(serviceMinutes)) + '</div>' +
         '<ul class="menu-features">' + featureHtml + '</ul>' +
         '<div class="lead-note">' + leadNote + '</div>'
