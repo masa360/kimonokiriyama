@@ -1320,10 +1320,6 @@
       <label for="treatInput" data-i18n="treatLabel">Guests being dressed</label>
       <select id="treatInput" required></select>
       <p class="field-hint" data-i18n="treatHint">The price is charged per guest being dressed.</p>
-      <!-- カップル割・ファミリー割（2026-12-15）。人数を選ぶ場所で先に知らせる -->
-      <p class="field-hint" data-i18n="discountNote">Bookings via a vacation rental (minpaku) or guesthouse: 2 guests dressed get a 10% couple discount, 3 or more a 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).</p>
-      <!-- 人数を選んだらすぐ、どの割引になるか（プランを選んでいれば割引額も）を出す（2026-12-16） -->
-      <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
 
       <!--
         施術を受ける方の内訳。衣装と担当者の準備に必要なため、
@@ -1431,6 +1427,8 @@
         <label for="minpakuNameInput" data-i18n="minpakuNameLabel">Name of your vacation rental / guesthouse</label>
         <input type="text" id="minpakuNameInput" maxlength="100" autocomplete="off">
         <p class="field-hint" data-i18n="minpakuNameHint">We use this to confirm your discount and may check it on the day.</p>
+        <!-- 割引は民泊を選んだ人にだけ見せる（2026-12-16 藤田さん） -->
+        <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
       </div>
 
       <!--
@@ -1700,7 +1698,6 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: 'カップル割（10%）',
       summaryDiscountFamily: 'ファミリー割（20%）',
-      discountNote: '民泊からのご予約で、着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。本格着付けプランの料金にだけ適用されます（和装体験プランは割引なし）。',
       referralLabel: '当サービスを何で知りましたか？',
       referralPlaceholder: '選択してください',
       referral_minpaku: '民泊・ゲストハウス',
@@ -1714,7 +1711,6 @@
       minpakuNameHint: '割引の確認に使います。当日確認させていただくことがあります。',
       errNeedReferral: '当サービスを何で知ったかを選んでください。',
       errNeedMinpaku: '民泊・ゲストハウスの名前を入力してください。',
-      discountLiveIfMinpaku: '民泊経由のご予約なら、',
       discountLiveCouple: '本格着付けの方はカップル割（10%引き）になります',
       discountLiveFamily: '本格着付けの方はファミリー割（20%引き）になります',
       discountLiveAmount: '（−{amount}）',
@@ -1893,7 +1889,6 @@
       summarySubtotal: 'Subtotal',
       summaryDiscountCouple: 'Couple discount (10%)',
       summaryDiscountFamily: 'Family discount (20%)',
-      discountNote: 'Bookings via a vacation rental (minpaku) or guesthouse: 2 guests dressed get a 10% couple discount, 3 or more a 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).',
       referralLabel: 'How did you hear about us?',
       referralPlaceholder: 'Please select',
       referral_minpaku: 'Vacation rental / guesthouse',
@@ -1907,7 +1902,6 @@
       minpakuNameHint: 'We use this to confirm your discount and may check it on the day.',
       errNeedReferral: 'Please tell us how you heard about us.',
       errNeedMinpaku: 'Please enter the name of your vacation rental or guesthouse.',
-      discountLiveIfMinpaku: 'Booking via your vacation rental: ',
       discountLiveCouple: 'Couple discount (10% off) on Full Kimono Dressing',
       discountLiveFamily: 'Family discount (20% off) on Full Kimono Dressing',
       discountLiveAmount: ' (you save {amount})',
@@ -2086,7 +2080,6 @@
       summarySubtotal: '小计',
       summaryDiscountCouple: '情侣优惠（9折）',
       summaryDiscountFamily: '家庭优惠（8折）',
-      discountNote: '通过民宿预订时，2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。仅适用于正式和服着装套餐（和服体验套餐不打折）。',
       referralLabel: '您是通过什么途径了解到我们的？',
       referralPlaceholder: '请选择',
       referral_minpaku: '民宿・民泊',
@@ -2100,7 +2093,6 @@
       minpakuNameHint: '用于确认优惠，当天可能会进行确认。',
       errNeedReferral: '请选择您了解我们的途径。',
       errNeedMinpaku: '请输入民宿名称。',
-      discountLiveIfMinpaku: '通过民宿预订时，',
       discountLiveCouple: '正式和服着装享情侣优惠（9折）',
       discountLiveFamily: '正式和服着装享家庭优惠（8折）',
       discountLiveAmount: '（优惠{amount}）',
@@ -2279,7 +2271,6 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: '情侶優惠（9折）',
       summaryDiscountFamily: '家庭優惠（8折）',
-      discountNote: '透過民宿預約時，2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。僅適用於正式和服著裝方案（和服體驗方案不打折）。',
       referralLabel: '您是透過什麼管道得知我們的？',
       referralPlaceholder: '請選擇',
       referral_minpaku: '民宿・民泊',
@@ -2293,7 +2284,6 @@
       minpakuNameHint: '用於確認優惠，當天可能會進行確認。',
       errNeedReferral: '請選擇您得知我們的管道。',
       errNeedMinpaku: '請輸入民宿名稱。',
-      discountLiveIfMinpaku: '透過民宿預約時，',
       discountLiveCouple: '正式和服著裝享情侶優惠（9折）',
       discountLiveFamily: '正式和服著裝享家庭優惠（8折）',
       discountLiveAmount: '（優惠{amount}）',
@@ -2472,7 +2462,6 @@
       summarySubtotal: '소계',
       summaryDiscountCouple: '커플 할인 (10%)',
       summaryDiscountFamily: '패밀리 할인 (20%)',
-      discountNote: '민박을 통해 예약하시면 기모노를 입는 분이 2명일 때 커플 할인 10%, 3명 이상일 때 패밀리 할인 20%가 정통 기모노 착장 플랜 요금에만 적용됩니다(기모노 체험 플랜은 할인 없음).',
       referralLabel: '저희를 어떻게 알게 되셨나요?',
       referralPlaceholder: '선택해 주세요',
       referral_minpaku: '민박·게스트하우스',
@@ -2486,7 +2475,6 @@
       minpakuNameHint: '할인 확인에 사용하며, 당일 확인할 수 있습니다.',
       errNeedReferral: '저희를 알게 된 경로를 선택해 주세요.',
       errNeedMinpaku: '민박·게스트하우스 이름을 입력해 주세요.',
-      discountLiveIfMinpaku: '민박을 통한 예약이면 ',
       discountLiveCouple: '정통 기모노 착장은 커플 할인(10%)이 적용됩니다',
       discountLiveFamily: '정통 기모노 착장은 패밀리 할인(20%)이 적용됩니다',
       discountLiveAmount: ' ({amount} 할인)',
@@ -2665,7 +2653,6 @@
       summarySubtotal: 'Sous-total',
       summaryDiscountCouple: 'Remise couple (10\u00a0%)',
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
-      discountNote: 'Réservation via une location de vacances (minpaku) ou maison d\'hôtes : 2 personnes habillées, remise couple de 10 % ; 3 ou plus, remise famille de 20 %. Uniquement sur la formule Habillage Kimono Complet (pas de remise sur la formule Expérience Kimono).',
       referralLabel: 'Comment nous avez-vous connus ?',
       referralPlaceholder: 'Veuillez choisir',
       referral_minpaku: 'Location de vacances / maison d\'hôtes',
@@ -2679,7 +2666,6 @@
       minpakuNameHint: 'Nous l\'utilisons pour vérifier la remise, éventuellement sur place.',
       errNeedReferral: 'Veuillez indiquer comment vous nous avez connus.',
       errNeedMinpaku: 'Veuillez indiquer le nom de votre location ou maison d\'hôtes.',
-      discountLiveIfMinpaku: 'Réservation via votre location : ',
       discountLiveCouple: 'Remise couple (10\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveFamily: 'Remise famille (20\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveAmount: ' (économie de {amount})',
@@ -4071,13 +4057,6 @@
              treat: treat, rows: rows, options: options };
   }
 
-  /** 紹介先を民泊とみなしたときの料金（人数の下の案内行用） */
-  function calcPartyPriceAsMinpaku() {
-    var cur = el.referralInput.value;
-    el.referralInput.value = 'minpaku';
-    try { return calcPartyPrice(); } finally { el.referralInput.value = cur; }
-  }
-
   // ==========================================================
   // 日付・時間選択
   // ==========================================================
@@ -4350,17 +4329,14 @@
       return;
     }
     var ref = el.referralInput ? el.referralInput.value : '';
-    if (ref && ref !== 'minpaku') {
+    if (ref !== 'minpaku') {
       el.discountLive.textContent = '';
       el.discountLive.classList.add('hidden');
       return;
     }
     var msg = t(d.id === 'family' ? 'discountLiveFamily' : 'discountLiveCouple');
-    if (!ref) {
-      msg = t('discountLiveIfMinpaku') + msg;
-    }
     if (state.selectedMenu && rows.length) {
-      var p = ref ? calcPartyPrice() : calcPartyPriceAsMinpaku();
+      var p = calcPartyPrice();
       // 和装体験だけのときは割引がないので出さない
       if (!p.discount && p.treat === treat) { el.discountLive.textContent = ''; el.discountLive.classList.add('hidden'); return; }
       if (p.discount > 0 && p.treat === treat) {
