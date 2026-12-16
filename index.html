@@ -1184,7 +1184,6 @@
   .couple-note .couple-title { word-break: keep-all; text-wrap: balance; }
   .couple-note .couple-body { margin: 0; line-height: 1.7; }
   /* 割引を入力前に見せる（2026-12-16） */
-  .couple-note .couple-discount { margin: 10px 0 0; font-weight: 700; color: var(--color-accent); line-height: 1.6; }
   .discount-live { margin: 4px 0 0; font-weight: 700; color: var(--color-accent); }
   /* プランの料金のすぐ下の吹き出し。上向きの小さな三角で料金を指す（2026-12-16） */
   .menu-option .discount-bubble {
@@ -1285,8 +1284,6 @@
     <div class="couple-note">
       <p class="couple-title" data-i18n="coupleTitle">For couples, and for families</p>
       <p class="couple-body" data-i18n="coupleBody">Women wear the uchikake; men wear the montsuki hakama, a formal crested kimono with hakama trousers. Couples and families can wear Japan’s most formal traditional attire together.</p>
-      <!-- 割引を入力前に見せる（2026-12-16 美容室から依頼） -->
-      <p class="couple-discount" data-i18n="coupleDiscount">2 guests: 10% couple discount · 3 or more: 20% family discount (plan prices)</p>
     </div>
     <ul class="intro-points">
       <li data-i18n="introPoint1">Take photos with your own smartphone. Our staff can press the shutter for you</li>
@@ -1334,7 +1331,7 @@
       <select id="treatInput" required></select>
       <p class="field-hint" data-i18n="treatHint">The price is charged per guest being dressed.</p>
       <!-- カップル割・ファミリー割（2026-12-15）。人数を選ぶ場所で先に知らせる -->
-      <p class="field-hint" data-i18n="discountNote">2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.</p>
+      <p class="field-hint" data-i18n="discountNote">2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).</p>
       <!-- 人数を選んだらすぐ、どの割引になるか（プランを選んでいれば割引額も）を出す（2026-12-16） -->
       <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
 
@@ -1700,11 +1697,10 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: 'カップル割（10%）',
       summaryDiscountFamily: 'ファミリー割（20%）',
-      discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。プラン料金に適用されます。',
-      coupleDiscount: '2名でカップル割10%OFF・3名以上でファミリー割20%OFF（プラン料金）',
+      discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。本格着付けプランの料金にだけ適用されます（和装体験プランは割引なし）。',
       menuDiscountBubble: '2名で10%OFF・3名以上で20%OFF',
-      discountLiveCouple: 'カップル割（10%引き）が適用されます',
-      discountLiveFamily: 'ファミリー割（20%引き）が適用されます',
+      discountLiveCouple: '本格着付けの方はカップル割（10%引き）になります',
+      discountLiveFamily: '本格着付けの方はファミリー割（20%引き）になります',
       discountLiveAmount: '（−{amount}）',
       optionsTitle: '追加オプション（任意）',
       optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。カップル割・ファミリー割はオプションには適用されません。',
@@ -1881,11 +1877,10 @@
       summarySubtotal: 'Subtotal',
       summaryDiscountCouple: 'Couple discount (10%)',
       summaryDiscountFamily: 'Family discount (20%)',
-      discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.',
-      coupleDiscount: '2 guests: 10% couple discount · 3 or more: 20% family discount (plan prices)',
+      discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to the Full Kimono Dressing plan only (no discount on the Kimono Experience plan).',
       menuDiscountBubble: '10% off for 2 · 20% off for 3+',
-      discountLiveCouple: 'Couple discount (10% off) applies',
-      discountLiveFamily: 'Family discount (20% off) applies',
+      discountLiveCouple: 'Couple discount (10% off) on Full Kimono Dressing',
+      discountLiveFamily: 'Family discount (20% off) on Full Kimono Dressing',
       discountLiveAmount: ' (you save {amount})',
       optionsTitle: 'Add-ons (optional)',
       optionsNote: 'For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.',
@@ -2062,11 +2057,10 @@
       summarySubtotal: '小计',
       summaryDiscountCouple: '情侣优惠（9折）',
       summaryDiscountFamily: '家庭优惠（8折）',
-      discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。适用于套餐费用。',
-      coupleDiscount: '2人享情侣优惠9折・3人以上享家庭优惠8折（套餐费用）',
+      discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。仅适用于正式和服着装套餐（和服体验套餐不打折）。',
       menuDiscountBubble: '2人9折・3人以上8折',
-      discountLiveCouple: '适用情侣优惠（9折）',
-      discountLiveFamily: '适用家庭优惠（8折）',
+      discountLiveCouple: '正式和服着装享情侣优惠（9折）',
+      discountLiveFamily: '正式和服着装享家庭优惠（8折）',
       discountLiveAmount: '（优惠{amount}）',
       optionsTitle: '附加项目（可选）',
       optionsNote: '仅限成年女性。请选择需要的人数。情侣优惠与家庭优惠不适用于附加项目。',
@@ -2243,11 +2237,10 @@
       summarySubtotal: '小計',
       summaryDiscountCouple: '情侶優惠（9折）',
       summaryDiscountFamily: '家庭優惠（8折）',
-      discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。適用於方案費用。',
-      coupleDiscount: '2人享情侶優惠9折・3人以上享家庭優惠8折（方案費用）',
+      discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。僅適用於正式和服著裝方案（和服體驗方案不打折）。',
       menuDiscountBubble: '2人9折・3人以上8折',
-      discountLiveCouple: '適用情侶優惠（9折）',
-      discountLiveFamily: '適用家庭優惠（8折）',
+      discountLiveCouple: '正式和服著裝享情侶優惠（9折）',
+      discountLiveFamily: '正式和服著裝享家庭優惠（8折）',
       discountLiveAmount: '（優惠{amount}）',
       optionsTitle: '附加項目（選填）',
       optionsNote: '僅限成年女性。請選擇需要的人數。情侶優惠與家庭優惠不適用於附加項目。',
@@ -2424,11 +2417,10 @@
       summarySubtotal: '소계',
       summaryDiscountCouple: '커플 할인 (10%)',
       summaryDiscountFamily: '패밀리 할인 (20%)',
-      discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 플랜 요금에 적용됩니다.',
-      coupleDiscount: '2명 커플 할인 10% · 3명 이상 패밀리 할인 20% (플랜 요금)',
+      discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 정통 기모노 착장 플랜 요금에만 적용됩니다(기모노 체험 플랜은 할인 없음).',
       menuDiscountBubble: '2명 10% · 3명 이상 20% 할인',
-      discountLiveCouple: '커플 할인(10%)이 적용됩니다',
-      discountLiveFamily: '패밀리 할인(20%)이 적용됩니다',
+      discountLiveCouple: '정통 기모노 착장은 커플 할인(10%)이 적용됩니다',
+      discountLiveFamily: '정통 기모노 착장은 패밀리 할인(20%)이 적용됩니다',
       discountLiveAmount: ' ({amount} 할인)',
       optionsTitle: '추가 옵션 (선택)',
       optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요. 커플 할인·패밀리 할인은 옵션에는 적용되지 않습니다.',
@@ -2605,11 +2597,10 @@
       summarySubtotal: 'Sous-total',
       summaryDiscountCouple: 'Remise couple (10\u00a0%)',
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
-      discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Sur le prix des formules.',
-      coupleDiscount: '2 personnes\u00a0: remise couple de 10\u00a0% · 3 et plus\u00a0: remise famille de 20\u00a0% (prix des formules)',
+      discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Uniquement sur la formule Habillage Kimono Complet (pas de remise sur la formule Expérience Kimono).',
       menuDiscountBubble: '2 pers.\u00a0: −10\u00a0% · 3 et plus\u00a0: −20\u00a0%',
-      discountLiveCouple: 'Remise couple (10\u00a0%) appliquée',
-      discountLiveFamily: 'Remise famille (20\u00a0%) appliquée',
+      discountLiveCouple: 'Remise couple (10\u00a0%) sur l\'Habillage Kimono Complet',
+      discountLiveFamily: 'Remise famille (20\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveAmount: ' (économie de {amount})',
       optionsTitle: 'Options supplémentaires (facultatif)',
       optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées. Les remises couple et famille ne s\'appliquent pas aux options.',
@@ -2854,6 +2845,9 @@
   ];
 
   /** 施術人数から使う割引を1つ選ぶ。当てはまらなければ null */
+  // 割引を掛けるプラン（2026-12-16 決定。和装体験 22,000円は割引なし）
+  var DISCOUNT_MENU_ID = 'honkaku';
+
   function pickDiscount(treatCount) {
     for (var i = 0; i < DISCOUNTS.length; i++) {
       var d = DISCOUNTS[i];
@@ -3273,7 +3267,8 @@
         '<div class="price">' + menu.priceInclTax.toLocaleString() + t('priceUnit')
           + ' <small class="per-person">' + t('perPerson') + '</small></div>' +
         // 割引は料金のすぐ下で知らせる（2026-12-16 藤田さん案）
-        '<div class="discount-bubble">' + t('menuDiscountBubble') + '</div>' +
+        // 割引は本格着付けだけ（2026-12-16 藤田さん。和装体験22,000円は割引なし）
+        (menuId === 'honkaku' ? '<div class="discount-bubble">' + t('menuDiscountBubble') + '</div>' : '') +
         '<div class="duration">' + t('durationLabel').replace('{min}', String(serviceMinutes)) + '</div>' +
         '<ul class="menu-features">' + featureHtml + '</ul>' +
         '<div class="lead-note">' + leadNote + '</div>'
@@ -3924,8 +3919,9 @@
    */
   function calcPrice(menu, treatCount) {
     var subtotal = menu.priceInclTax * treatCount;
-    var d = pickDiscount(treatCount);
+    var d = (menu.id === DISCOUNT_MENU_ID) ? pickDiscount(treatCount) : null;
     var discount = d ? Math.floor(subtotal * d.rate) : 0;
+    if (!discount) d = null;
     return { subtotal: subtotal, discount: discount, discountType: d ? d.id : '',
              total: subtotal - discount };
   }
@@ -3940,16 +3936,20 @@
   function calcPartyPrice() {
     var rows = getPartyBreakdown();
     var subtotal = 0;
+    var discountBase = 0;
     var treat = 0;
     rows.forEach(function (r) {
       var m = state.menus[r.menu];
       if (!m) return;
       subtotal += m.priceInclTax * r.count;
+      if (r.menu === DISCOUNT_MENU_ID) discountBase += m.priceInclTax * r.count;
       treat += r.count;
     });
-    // 割引はプラン料金の合計にだけ掛ける。オプションは定価のまま足す（2026-10-29 決定）
+    // 割引の人数は着付けをする全員で数え、掛けるのは本格着付けの料金だけ
+    // （2026-12-16 決定。和装体験プランは割引なし）。オプションは定価のまま足す。
     var d = pickDiscount(treat);
-    var discount = d ? Math.floor(subtotal * d.rate) : 0;
+    var discount = d ? Math.floor(discountBase * d.rate) : 0;
+    if (!discount) d = null;
     var options = getOptionRows();
     var optionsTotal = 0;
     options.forEach(function (o) { optionsTotal += o.amount; });
@@ -4233,6 +4233,8 @@
     var msg = t(d.id === 'family' ? 'discountLiveFamily' : 'discountLiveCouple');
     if (state.selectedMenu && rows.length) {
       var p = calcPartyPrice();
+      // 和装体験だけのときは割引がないので出さない
+      if (!p.discount && p.treat === treat) { el.discountLive.textContent = ''; el.discountLive.classList.add('hidden'); return; }
       if (p.discount > 0 && p.treat === treat) {
         msg += t('discountLiveAmount').replace('{amount}', p.discount.toLocaleString() + t('priceUnitPlain'));
       }
