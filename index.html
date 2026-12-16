@@ -1183,6 +1183,9 @@
   /* 見出しは、読点や空白のところだけで折り返す（「ファミリ／ーでも」のように語の途中で割れないように） */
   .couple-note .couple-title { word-break: keep-all; text-wrap: balance; }
   .couple-note .couple-body { margin: 0; line-height: 1.7; }
+  /* 割引を入力前に見せる（2026-12-16） */
+  .couple-note .couple-discount { margin: 10px 0 0; font-weight: 700; color: var(--color-accent); line-height: 1.6; }
+  .discount-live { margin: 4px 0 0; font-weight: 700; color: var(--color-accent); }
   /* もっと知る（2026-11-10）。読み物（上）と、押すところ（下）を分ける。下はぜんぶボタンの形 */
   .intro-actions { margin: 28px 0 4px; }
   .actions-head {
@@ -1272,6 +1275,8 @@
     <div class="couple-note">
       <p class="couple-title" data-i18n="coupleTitle">For couples, and for families</p>
       <p class="couple-body" data-i18n="coupleBody">Women wear the uchikake; men wear the montsuki hakama, a formal crested kimono with hakama trousers. Couples and families can wear Japan’s most formal traditional attire together.</p>
+      <!-- 割引を入力前に見せる（2026-12-16 美容室から依頼） -->
+      <p class="couple-discount" data-i18n="coupleDiscount">2 guests: 10% couple discount · 3 or more: 20% family discount (plan prices)</p>
     </div>
     <ul class="intro-points">
       <li data-i18n="introPoint1">Take photos with your own smartphone. Our staff can press the shutter for you</li>
@@ -1320,6 +1325,8 @@
       <p class="field-hint" data-i18n="treatHint">The price is charged per guest being dressed.</p>
       <!-- カップル割・ファミリー割（2026-12-15）。人数を選ぶ場所で先に知らせる -->
       <p class="field-hint" data-i18n="discountNote">2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.</p>
+      <!-- 人数を選んだらすぐ、どの割引になるか（プランを選んでいれば割引額も）を出す（2026-12-16） -->
+      <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
 
       <!--
         施術を受ける方の内訳。衣装と担当者の準備に必要なため、
@@ -1684,6 +1691,10 @@
       summaryDiscountCouple: 'カップル割（10%）',
       summaryDiscountFamily: 'ファミリー割（20%）',
       discountNote: '着付けをされる方が2名ならカップル割（10%引き）、3名以上ならファミリー割（20%引き）になります。プラン料金に適用されます。',
+      coupleDiscount: '2名でカップル割10%OFF・3名以上でファミリー割20%OFF（プラン料金）',
+      discountLiveCouple: 'カップル割（10%引き）が適用されます',
+      discountLiveFamily: 'ファミリー割（20%引き）が適用されます',
+      discountLiveAmount: '（−{amount}）',
       optionsTitle: '追加オプション（任意）',
       optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。カップル割・ファミリー割はオプションには適用されません。',
       optionMax: '1組{n}名まで',
@@ -1860,6 +1871,10 @@
       summaryDiscountCouple: 'Couple discount (10%)',
       summaryDiscountFamily: 'Family discount (20%)',
       discountNote: '2 guests dressed: 10% couple discount. 3 or more: 20% family discount. Applies to plan prices.',
+      coupleDiscount: '2 guests: 10% couple discount · 3 or more: 20% family discount (plan prices)',
+      discountLiveCouple: 'Couple discount (10% off) applies',
+      discountLiveFamily: 'Family discount (20% off) applies',
+      discountLiveAmount: ' (you save {amount})',
       optionsTitle: 'Add-ons (optional)',
       optionsNote: 'For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.',
       optionMax: 'Up to {n} per booking',
@@ -2036,6 +2051,10 @@
       summaryDiscountCouple: '情侣优惠（9折）',
       summaryDiscountFamily: '家庭优惠（8折）',
       discountNote: '2人穿和服可享情侣优惠（9折），3人以上可享家庭优惠（8折）。适用于套餐费用。',
+      coupleDiscount: '2人享情侣优惠9折・3人以上享家庭优惠8折（套餐费用）',
+      discountLiveCouple: '适用情侣优惠（9折）',
+      discountLiveFamily: '适用家庭优惠（8折）',
+      discountLiveAmount: '（优惠{amount}）',
       optionsTitle: '附加项目（可选）',
       optionsNote: '仅限成年女性。请选择需要的人数。情侣优惠与家庭优惠不适用于附加项目。',
       optionMax: '每组最多{n}位',
@@ -2212,6 +2231,10 @@
       summaryDiscountCouple: '情侶優惠（9折）',
       summaryDiscountFamily: '家庭優惠（8折）',
       discountNote: '2人穿和服可享情侶優惠（9折），3人以上可享家庭優惠（8折）。適用於方案費用。',
+      coupleDiscount: '2人享情侶優惠9折・3人以上享家庭優惠8折（方案費用）',
+      discountLiveCouple: '適用情侶優惠（9折）',
+      discountLiveFamily: '適用家庭優惠（8折）',
+      discountLiveAmount: '（優惠{amount}）',
       optionsTitle: '附加項目（選填）',
       optionsNote: '僅限成年女性。請選擇需要的人數。情侶優惠與家庭優惠不適用於附加項目。',
       optionMax: '每組最多{n}位',
@@ -2388,6 +2411,10 @@
       summaryDiscountCouple: '커플 할인 (10%)',
       summaryDiscountFamily: '패밀리 할인 (20%)',
       discountNote: '기모노를 입는 분이 2명이면 커플 할인 10%, 3명 이상이면 패밀리 할인 20%가 플랜 요금에 적용됩니다.',
+      coupleDiscount: '2명 커플 할인 10% · 3명 이상 패밀리 할인 20% (플랜 요금)',
+      discountLiveCouple: '커플 할인(10%)이 적용됩니다',
+      discountLiveFamily: '패밀리 할인(20%)이 적용됩니다',
+      discountLiveAmount: ' ({amount} 할인)',
       optionsTitle: '추가 옵션 (선택)',
       optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요. 커플 할인·패밀리 할인은 옵션에는 적용되지 않습니다.',
       optionMax: '1팀 최대 {n}명',
@@ -2564,6 +2591,10 @@
       summaryDiscountCouple: 'Remise couple (10\u00a0%)',
       summaryDiscountFamily: 'Remise famille (20\u00a0%)',
       discountNote: '2 personnes habillées\u00a0: remise couple de 10\u00a0%. 3 personnes ou plus\u00a0: remise famille de 20\u00a0%. Sur le prix des formules.',
+      coupleDiscount: '2 personnes\u00a0: remise couple de 10\u00a0% · 3 et plus\u00a0: remise famille de 20\u00a0% (prix des formules)',
+      discountLiveCouple: 'Remise couple (10\u00a0%) appliquée',
+      discountLiveFamily: 'Remise famille (20\u00a0%) appliquée',
+      discountLiveAmount: ' (économie de {amount})',
       optionsTitle: 'Options supplémentaires (facultatif)',
       optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées. Les remises couple et famille ne s\'appliquent pas aux options.',
       optionMax: 'Jusqu\'à {n} par réservation',
@@ -2954,6 +2985,7 @@
     requestInput: document.getElementById('requestInput'),
     websiteInput: document.getElementById('websiteInput'),
     summaryBody: document.getElementById('summaryBody'),
+    discountLive: document.getElementById('discountLive'),
     formErrorMsg: document.getElementById('formErrorMsg'),
     submitBtn: document.getElementById('submitBtn'),
     completeCard: document.getElementById('completeCard'),
@@ -4163,7 +4195,36 @@
   // 確認欄
   // ==========================================================
 
+  /**
+   * 人数を選んだ時点で、どの割引になるかを人数の欄の下に出す（2026-12-16 美容室から依頼）。
+   * 時間を選ぶ前でも分かるようにする。プランを選んでいれば割引額も添える。
+   * 金額の計算は calcPartyPrice と同じ（最終の金額は GAS 側で計算し直す）。
+   */
+  function updateDiscountLive() {
+    if (!el.discountLive) return;
+    var rows = getPartyBreakdown();
+    var treat = 0;
+    rows.forEach(function (r) { treat += r.count; });
+    if (!treat) treat = parseInt(el.treatInput.value, 10) || 0;
+    var d = pickDiscount(treat);
+    if (!d) {
+      el.discountLive.textContent = '';
+      el.discountLive.classList.add('hidden');
+      return;
+    }
+    var msg = t(d.id === 'family' ? 'discountLiveFamily' : 'discountLiveCouple');
+    if (state.selectedMenu && rows.length) {
+      var p = calcPartyPrice();
+      if (p.discount > 0 && p.treat === treat) {
+        msg += t('discountLiveAmount').replace('{amount}', p.discount.toLocaleString() + t('priceUnitPlain'));
+      }
+    }
+    el.discountLive.textContent = msg;
+    el.discountLive.classList.remove('hidden');
+  }
+
   function renderSummary() {
+    updateDiscountLive();
     if (!state.selectedMenu || !state.selectedSlot) {
       el.summaryBody.innerHTML = '<p style="color:var(--color-muted); font-size:0.9rem;">—</p>';
       return;
