@@ -832,7 +832,7 @@
   <div class="card">
     <p data-i18n="intro">What is an uchikake, how is it different from a regular kimono, and what happens on the day? Here are the answers to the questions we hear most often.</p>
     <p><a class="access-link" id="storyLink" href="./uchikake.html" data-i18n="storyLink">Read the story of the uchikake and montsuki hakama</a></p>
-    <a class="map-btn book-link" href="./" data-i18n="bookCta">Book your experience</a>
+    <a class="map-btn book-link" href="./?start=book" data-i18n="bookCta">Book your experience</a>
   </div>
 
   <!--
@@ -851,7 +851,7 @@
     <h2 data-i18n="moreTitle">Other questions</h2>
     <p data-i18n="moreBody">If you have any other questions, please call us.</p>
     <p id="phoneOut"></p>
-    <a class="map-btn book-link" href="./" data-i18n="bookCta">Book your experience</a>
+    <a class="map-btn book-link" href="./?start=book" data-i18n="bookCta">Book your experience</a>
     <p><a class="access-link" id="accessLink" href="./access.html" data-i18n="accessLink">View access and map</a></p>
   </div>
 
@@ -1552,7 +1552,7 @@
     // 予約ページ・アクセスページへ、いまの言語を引き継ぐ
     var q = '?lang=' + encodeURIComponent(state.lang);
     var books = document.querySelectorAll('.book-link');
-    for (var j = 0; j < books.length; j++) books[j].href = './' + q;
+    for (var j = 0; j < books.length; j++) books[j].href = './' + q + '&start=book';   // 表紙を飛ばして、予約ページを開く
     document.getElementById('accessLink').href = './access.html' + q;
     document.getElementById('storyLink').href = './uchikake.html' + q;
     renderFaq();

@@ -749,131 +749,310 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ===========================================================
-     導入スライド
-     ページを開いた直後に、L判写真が流れてくる演出。
-
-     【なぜ入れるか】
-     以前はページを開くと文字だけで、写真は「こんな写真が撮れます」
-     を押した先にあった。押さない人には一生見えない。
-     チラシから来た人に「やってみたい」と思わせる材料が
-     入口に何も置かれていない状態だった。
+     表紙（2026-12-28）。写真2枚を横にめくり、2回目のめくりで予約ページが出る
 
      【守っていること】
-     ・タップでもスクロールでも即座に消える（予約の邪魔をしない）
-     ・2回目以降は出さない（sessionStorage）
-     ・prefers-reduced-motion では動かさない
-     ・1枚目だけ先に読み、残りは裏で読む（表示を遅くしない）
+     ・自動では進まない。お客様が自分でめくる
+     ・「ご予約へ」はいつも見える。縦に払う・Esc でも、すぐ予約ページへ
+     ・3枚目は透明。写真が左へ抜けると、下にある予約ページが見える。
+       予約の入力そのものは横めくりの中に入れない（入力中に横へずれる・キーボードで崩れるのを避ける）
+     ・同じタブで一度見たら、もう出さない（sessionStorage）
+     ・prefers-reduced-motion では、横すべりさせずに切り替える
+     ・めくる作りは uchikake.html（物語ページ）にそろえてある
      =========================================================== */
-  .intro-slides {
+  .cover-book { display: none; }
+  html.has-cover, html.has-cover body { overflow: hidden; }
+  html.has-cover .cover-book {
+    --gold: #b08d57;
+    --gold-light: #d6bb82;
+    --ink: #1c1714;
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    height: 100vh;
+    height: 100dvh;
+    transition: opacity 0.4s ease;
+  }
+  html.has-cover .cover-book.is-leaving { opacity: 0; pointer-events: none; }
+  .cb-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pinch-zoom;   /* 縦に払ったら、ブラウザは動かさず、JS が予約ページへ送る */
+  }
+  .cb-track::-webkit-scrollbar { display: none; }
+  .cb-track:focus { outline: none; }
+  .cb-page {
     position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
     overflow: hidden;
-    background: var(--color-accent-dark);
-    /* 高さは画面に応じて。小さすぎると写真が潰れる */
-    height: min(58vh, 420px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
-  .intro-slides.is-done {
-    /* 閉じるときは高さごと畳む。要素を残すと余白が出る */
-    height: 0;
-    transition: height 0.5s ease;
-  }
-  /* 最初に出る文字。写真より先に、言葉だけで場面を作る。
-     いきなり写真が出るより、一拍置いたほうが印象に残る。 */
-  .intro-lead {
+  .cb-page.is-clear { background: none; }
+  .cb-photo { margin: 0; }
+  .cb-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cb-text { font-family: var(--font-serif); text-align: center; }
+  .cb-text p { margin: 0; }
+  .cb-emblem { display: block; width: 34px; height: 34px; margin: 0 auto 16px; color: var(--gold-light); }
+  .cb-rule { display: block; width: 44px; height: 1px; margin: 22px auto 0; background: var(--gold); }
+
+  /* 1枚目：写真を画面いっぱいに。文字は下に重ねる */
+  .cb-cover { background: linear-gradient(160deg, #4a1a29, #1c1714); color: #fff; }
+  .cb-cover .cb-photo { position: absolute; inset: 0; }
+  .cb-cover .cb-photo img { object-position: 50% 18%; }
+  .cb-cover .cb-photo::after {
+    content: '';
     position: absolute;
     inset: 0;
+    background: linear-gradient(180deg, rgba(20,14,12,0.5) 0%, rgba(20,14,12,0.04) 26%, rgba(20,14,12,0.2) 52%, rgba(20,14,12,0.92) 100%);
+  }
+  .cb-cover .cb-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px calc(104px + env(safe-area-inset-bottom)); }
+  .cb-lead1 { font-size: 0.95rem; line-height: 1.8; letter-spacing: 0.12em; color: var(--gold-light); }
+  .cb-lead2 {
+    font-size: clamp(1.3rem, 5.8vw, 2rem);
+    line-height: 1.6;
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  }
+  .cb-text .cb-lead2 { margin-top: 8px; }
+  .cb-swipe {
+    font-size: 0.76rem;
+    line-height: 1.6;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.86);
+    animation: cb-nudge 2.4s ease-in-out infinite;
+  }
+  .cb-text .cb-swipe { margin-top: 18px; }
+  @keyframes cb-nudge { 0%, 100% { transform: translateX(4px); opacity: 0.6; } 50% { transform: translateX(-6px); opacity: 1; } }
+
+  /* 2枚目：生成りの地。写真は切らずに全体（お子様が端で切れないように）、その下に文字 */
+  .cb-family {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    text-align: center;
-    color: #fff;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-    pointer-events: none;
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: calc(58px + env(safe-area-inset-top)) 0 calc(88px + env(safe-area-inset-bottom));
   }
-  .intro-lead.is-active { opacity: 1; }
-  /* 2行を順に浮かび上がらせる。同時に出すと「文章」になってしまい、
-     一息ついて読ませる間が作れない。 */
-  .intro-lead span {
-    display: block;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 1.1s ease, transform 1.1s ease;
-    font-size: 1.05rem;
-    line-height: 1.9;
-    letter-spacing: 0.08em;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  .cb-family .cb-photo { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 20px; }
+  .cb-family .cb-photo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .cb-family .cb-text { flex: none; padding: 24px 24px 12px; }
+  .cb-title2 { font-size: clamp(1.15rem, 5vw, 1.6rem); line-height: 1.6; letter-spacing: 0.08em; }
+  .cb-line2 { font-size: 0.95rem; line-height: 1.8; letter-spacing: 0.04em; color: var(--color-muted); }
+  .cb-text .cb-line2 { margin-top: 8px; }
+
+  /* 横長の画面（パソコンなど）：見開き。左に写真、右に文字 */
+  @media (min-aspect-ratio: 1/1) {
+    .cb-page:not(.is-clear) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0; }
+    .cb-page:not(.is-clear) .cb-photo { position: relative; inset: auto; height: 100%; min-height: 0; padding: 0; display: block; }
+    .cb-page .cb-photo img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+    .cb-cover .cb-photo::after { display: none; }
+    .cb-family .cb-photo img { object-position: 50% 62%; }
+    .cb-page:not(.is-clear) .cb-text {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 6% 88px;
+    }
+    /* 右のページの内側に、金色の細い枠を1本 */
+    .cb-page:not(.is-clear) .cb-text::before {
+      content: '';
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(176, 141, 87, 0.45);
+      pointer-events: none;
+    }
+    .cb-lead2 { font-size: clamp(1.2rem, 2.3vw, 2.1rem); }
+    .cb-title2 { font-size: clamp(1.15rem, 2.2vw, 2rem); }
+    .cb-emblem { width: 44px; height: 44px; margin-bottom: 22px; }
   }
-  .intro-lead span.is-in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .intro-lead span.lead-2 {
-    /* 画面幅に追従させる。固定だと、狭い端末で
-       「してみません／か？」のような切れ方をする。 */
-    font-size: clamp(0.92rem, 4.6vw, 1.2rem);
-    font-weight: 600;
-    margin-top: 0.6em;
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+    .cb-emblem, .cb-rule, .cb-text .cb-swipe { display: none; }
+    .cb-page:not(.is-clear) .cb-text { padding: 44px 5% 60px; }
   }
 
-  .intro-slide {
+  /* 下の列：‹ 1 / 2 › と「ご予約へ」。どのページでも同じ場所に出る */
+  .cb-nav {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 2;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .cb-nav > * { pointer-events: auto; }
+  .cb-turn { display: flex; align-items: center; gap: 8px; }
+  .cb-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    opacity: 0;
-    /* 文字のあとはフェードで受ける。
-       横から滑り込ませると、文字を押しのけたように見える。 */
-    transform: scale(1.04);
-    transition: opacity 0.9s ease, transform 1.1s ease;
-  }
-  .intro-slide.is-active {
-    opacity: 1;
-    transform: scale(1);
-  }
-  /* 白フチを付けてL判プリントに見せる */
-  .intro-slide img {
-    max-width: 78%;
-    max-height: 82%;
-    object-fit: contain;
-    background: #fff;
-    padding: 8px 8px 22px;
-    border-radius: 2px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-  }
-  .intro-skip {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 2;
-    background: rgba(0,0,0,0.45);
-    color: #fff;
-    border: 0;
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 0.8rem;
+    width: 46px;
+    height: 46px;
+    padding: 0;
     cursor: pointer;
+    border: 1px solid rgba(214, 187, 130, 0.7);
+    border-radius: 50%;
+    background: rgba(28, 23, 20, 0.78);
+    color: var(--gold-light);
   }
+  .cb-btn::before { content: ''; width: 10px; height: 10px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; }
+  .cb-prev::before { transform: rotate(-135deg); margin-left: 4px; }
+  .cb-next::before { transform: rotate(45deg); margin-right: 4px; }
+  .cb-btn:disabled { opacity: 0.4; cursor: default; }
+  .cb-count {
+    padding: 4px 12px;
+    border-radius: 15px;
+    background: rgba(28, 23, 20, 0.78);
+    color: #efe7da;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+  }
+  .cb-book {
+    min-height: 46px;
+    padding: 0 24px;
+    border: 1px solid var(--gold-light);
+    border-radius: 2px;
+    background: var(--gold-light);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+  }
+  .cb-book:hover { background: #e2cb98; }
+  .cb-btn:focus-visible, .cb-book:focus-visible, .cb-lang-btn:focus-visible, .cb-lang-list button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 
-  /* 動きを減らす設定の端末では、動かさずに出すだけにする。
+  /* 右上：言語の切り替え（物語ページと同じ形） */
+  .cb-lang { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 3; }
+  .cb-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 13px 0 12px;
+    border: 1px solid rgba(214, 187, 130, 0.85);
+    border-radius: 22px;
+    background: rgba(28, 23, 20, 0.82);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .cb-lang-btn svg { width: 17px; height: 17px; flex: none; color: var(--gold-light); }
+  .cb-lang-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 12em;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: rgba(28, 23, 20, 0.97);
+    border: 1px solid rgba(214, 187, 130, 0.55);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  }
+  .cb-lang-list[hidden] { display: none; }
+  .cb-lang-list button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: #efe7da;
+    cursor: pointer;
+    font: inherit;
+    font-size: 1rem;
+    text-align: left;
+  }
+  .cb-lang-list button:hover { background: rgba(214, 187, 130, 0.12); }
+  .cb-lang-list button.active { color: var(--gold-light); background: rgba(214, 187, 130, 0.16); }
+
+  /* 動きを減らす設定の端末では、動かさずに切り替える。
      乗り物酔いのように感じる利用者が実際にいる。 */
   @media (prefers-reduced-motion: reduce) {
-    .intro-slide {
-      transform: none;
-      transition: opacity 0.3s linear;
-    }
-    .intro-slide.is-active { transform: none; }
-    .intro-lead { transition: opacity 0.3s linear; }
-    .intro-lead span {
-      transform: none;
-      transition: opacity 0.3s linear;
-    }
-    .intro-lead span.is-in { transform: none; }
-    .intro-slides.is-done { transition: none; }
+    html.has-cover .cover-book { transition: none; }
+    .cb-swipe { animation: none; }
   }
+
+  /* 予約ページの上の「表紙をもう一度見る」 */
+  .cover-again {
+    display: block;
+    margin: 12px auto 0;
+    padding: 8px 10px;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .cover-again:hover { color: var(--color-accent); }
+
+  /* ===========================================================
+     プランと料金の早見（2026-12-28）。人数を聞く前に、いくら・何分かを見せる。
+     金額・時間は GAS から受け取った値（ここには書かない）
+     =========================================================== */
+  .price-lead { margin: 0; padding: 0; }
+  .price-lead .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .price-lead .row:first-child { padding-top: 0; }
+  .price-lead dt { margin: 0; font-family: var(--font-serif); font-size: 1.05rem; letter-spacing: 0.04em; }
+  .price-lead dt small { display: block; margin-top: 2px; font-family: "Hiragino Sans", "Noto Sans JP", "Helvetica Neue", Arial, sans-serif; font-size: 0.82rem; letter-spacing: 0; color: var(--color-muted); }
+  .price-lead dd { margin: 0; text-align: right; color: var(--color-accent); font-weight: 600; font-size: 1.05rem; }
+  .price-lead dd small { display: block; font-weight: 400; font-size: 0.76rem; color: var(--color-muted); }
+  .price-lead-links { margin: 14px 0 0; }
+  .price-lead-links a { color: var(--color-accent); text-underline-offset: 4px; }
+
+  /* プランのカードの写真（2026-12-28）。押すと大きく見られる */
+  .photo-btn.has-thumb { padding: 0 0 8px; overflow: hidden; }
+  .photo-btn .thumb { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 8px; }
+
+  /* キャンセル料の要点。同意のチェックのすぐ上（2026-12-28） */
+  .cancel-brief {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .cancel-brief .cb-head { grid-column: 1 / -1; font-weight: 600; }
+  .cancel-brief span:nth-child(odd) { text-align: right; font-weight: 600; }
+  .cancel-brief .cb-head:nth-child(odd) { text-align: left; }
 
   /* ===========================================================
      意匠：案A「深い蘇芳と生成り」（2026-10-16）
@@ -1124,10 +1303,6 @@
     letter-spacing: 0.08em;
   }
 
-  /* 導入の写真演出：動き（時間）は変えない。書体と角だけ整える */
-  .intro-lead span { font-family: var(--font-serif); letter-spacing: 0.14em; }
-  .intro-slide img { border-radius: 0; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); }
-  .intro-skip { border-radius: 2px; letter-spacing: 0.1em; background: rgba(0, 0, 0, 0.4); }
   .photo-viewer { background: rgba(24, 18, 19, 0.96); }
   .photo-viewer .viewer-close, .viewer-nav button { border-radius: 2px; }
   /* 追加オプションの見出しも、ほかの区画の見出しと同じ明朝体に */
@@ -1232,14 +1407,60 @@
        ・本文：最後の行が1〜2文字・1語だけにならないようにする（対応している端末だけ。未対応でも崩れない）
      =========================================================== */
   html:lang(ja) .bx, html:lang(zh) .bx { word-break: keep-all; overflow-wrap: break-word; }
-  h1, h2, h3, h4, summary, button, label, legend, dt, th, figcaption, caption, .story-btn, .sub-btn, .actions-label, .lead-note, .menu-option .name, .intro-lead span, .hero p, .kimono-compare dd { text-wrap: balance; }
+  h1, h2, h3, h4, summary, button, label, legend, dt, th, figcaption, caption, .story-btn, .sub-btn, .actions-label, .lead-note, .menu-option .name, .cb-text p, .hero p, .kimono-compare dd { text-wrap: balance; }
   p, li, dd, td, blockquote, footer { text-wrap: pretty; }
   p:has(> a:only-child) { text-wrap: balance; }
 </style>
+<!-- 表紙（横にめくる2枚）を出すか。最初の描画の前に決める（2026-12-28）。
+     出さないとき：同じタブで一度見た／ほかのページの「ご予約」から来た（?start=book）／横の吸いつきに対応しない端末／JSなし -->
+<script>try{if(window.CSS&&CSS.supports&&CSS.supports('scroll-snap-type','x mandatory')&&!/[?&]start=book\b/.test(location.search)&&!sessionStorage.getItem('introSeen'))document.documentElement.classList.add('has-cover')}catch(e){}</script>
 <!-- 日本語・中国語の改行を文節の切れ目にそろえる（2026-11-11）。読めなくてもページはふつうに動く -->
 <script src="./js/linebreak.js" defer></script>
 </head>
 <body>
+
+<!--
+  表紙（2026-12-28）。予約ページの上に重ねる2枚の写真と、透明な3枚目。
+  横にめくって3枚目まで来ると、下の予約ページが見え、表紙は消える。出すかどうかは head の小さなスクリプトが決める。
+  写真は loading="lazy" にしておき、表紙を出さないとき（display:none）は読み込まない。
+-->
+<div class="cover-book" id="coverBook">
+  <div class="cb-track" id="cbTrack" tabindex="-1">
+    <section class="cb-page cb-cover">
+      <figure class="cb-photo"><img src="images/kimono-13.jpg" width="821" height="1200" loading="lazy" fetchpriority="high" data-i18n-alt="coverAlt1" alt="A woman in a colorful uchikake, with Osaka Castle behind her"></figure>
+      <div class="cb-text">
+        <svg class="cb-emblem" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88 22 34a40 40 0 0 1 56 0Z"/><path d="M50 88 32 40M50 88 41 36M50 88 59 36M50 88 68 40"/></g><circle cx="50" cy="88" r="3.5" fill="currentColor"/></svg>
+        <p class="cb-lead1" data-i18n="introLead1">At a hotel with a view of Osaka Castle</p>
+        <p class="cb-lead2" data-i18n="introLead2">Why not try on a Japanese bride’s robe?</p>
+        <p class="cb-swipe" data-i18n="swipeHint">Swipe to turn the page</p>
+      </div>
+    </section>
+    <section class="cb-page cb-family">
+      <figure class="cb-photo"><img src="images/intro-2.jpg" width="900" height="1200" loading="lazy" data-i18n-alt="coverAlt2" alt="A family in a montsuki hakama, a purple kimono and a child’s kimono, with Osaka Castle behind them"></figure>
+      <div class="cb-text">
+        <p class="cb-title2" data-i18n="coupleTitle">For couples, and for families</p>
+        <p class="cb-line2" data-i18n="coverLine2">Uchikake for her, montsuki hakama for him.</p>
+        <span class="cb-rule" aria-hidden="true"></span>
+      </div>
+    </section>
+    <div class="cb-page is-clear" aria-hidden="true"></div>
+  </div>
+  <div class="cb-nav">
+    <div class="cb-turn">
+      <button type="button" class="cb-btn cb-prev" id="cbPrev" aria-label="Previous page" disabled></button>
+      <span class="cb-count" id="cbCount" aria-hidden="true">1 / 2</span>
+      <button type="button" class="cb-btn cb-next" id="cbNext" aria-label="Next page"></button>
+    </div>
+    <button type="button" class="cb-book" id="cbBook" data-i18n="coverBookNow">Book now</button>
+  </div>
+  <div class="cb-lang" id="cbLang">
+    <button type="button" class="cb-lang-btn" id="cbLangBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cbLangList">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.7 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.7-4-9s1.4-6.4 4-9z"/></svg>
+      <span id="cbLangLabel">English</span>
+    </button>
+    <div class="cb-lang-list" id="cbLangList" role="group" hidden></div>
+  </div>
+</div>
 
 <header class="hero">
   <!-- 扇の線画（ファビコンと同じ意匠）。文字の上に1つだけ置く -->
@@ -1247,58 +1468,22 @@
   <h1 data-i18n="heroTitle">Japanese Bridal Kimono Experience</h1>
   <p data-i18n="heroSubtitle">Salon BI-BI | KKR Hotel Osaka, 4F</p>
   <div class="lang-switch" id="langSwitch"></div>
+  <button type="button" class="cover-again hidden" id="coverAgain" data-i18n="coverAgain">See the cover again</button>
 </header>
 
-<!--
-  導入スライド。写真が1枚も無ければ JS が丸ごと消す。
-  帯の下に差し込む形にして、予約フォームを覆い隠さない。
--->
-<div class="intro-slides hidden" id="introSlides"></div>
-
 <main>
-
-  <div class="card" id="introCard">
-    <!--
-      最初のカード（2026-11-10）。「着物？浴衣？打掛って何？」に、最初に答える。
-      ①打掛の一言 ②浴衣・着物・打掛の3行の見比べ（打掛の行だけ目立たせる） ③短い3点。
-      文言は言語ごとに I18N（introLead・cmp*・introPoint*）で差し替える。
-    -->
-    <h2 data-i18n="introTitle">What is an uchikake?</h2>
-    <p class="intro-summary" data-i18n="introLead">The uchikake is the gorgeous robe a Japanese bride wears at her wedding — Japan’s traditional wedding gown. Wear it for photos in a hotel overlooking Osaka Castle.</p>
-    <dl class="kimono-compare">
-      <div class="row"><dt data-i18n="cmpYukata">Yukata</dt><dd data-i18n="cmpYukataDesc">A light cotton robe for summer festivals</dd></div>
-      <div class="row"><dt data-i18n="cmpKimono">Kimono</dt><dd data-i18n="cmpKimonoDesc">Formal wear for outings and celebrations</dd></div>
-      <div class="row is-us"><dt data-i18n="cmpUchikake">Uchikake</dt><dd data-i18n="cmpUchikakeDesc">The bride’s kimono, worn over another kimono. Gold embroidery and a long, flowing hem. The most formal of all</dd></div>
-    </dl>
-    <!-- ご夫婦・カップル（2026-11-10）。男性の紋付袴も受けられること、和装で最も格式の高い正装を一緒に楽しめることを、目立たせる -->
-    <div class="couple-note">
-      <p class="couple-title" data-i18n="coupleTitle">For couples, and for families</p>
-      <p class="couple-body" data-i18n="coupleBody">Women wear the uchikake; men wear the montsuki hakama, a formal crested kimono with hakama trousers. Couples and families can wear Japan’s most formal traditional attire together.</p>
-    </div>
-    <ul class="intro-points">
-      <li data-i18n="introPoint1">Take photos with your own smartphone. Our staff can press the shutter for you</li>
-      <li data-i18n="introPoint2">Indoors, so rain or shine. On a fine day, the garden with its castle view too</li>
-      <li data-i18n="introPoint3">Children’s kimonos are available too</li>
-    </ul>
-    <!--
-      もっと知る（2026-11-10）。ここから下は、押すところ。ぜんぶボタンの形にして、上の読み物と見分けがつくようにする。
-      ①塗りつぶしの大きなボタン＝まず読んでほしい物語 ②枠線のボタン＝お衣装の写真 ③枠線のボタン＝よくある質問
-    -->
-    <div class="intro-actions">
-      <p class="actions-head" data-i18n="moreLabel">Learn more</p>
-      <p class="actions-label" data-i18n="storyInvite">Please start here. It tells the story and traditions of the uchikake and the montsuki hakama.</p>
-      <a class="story-btn" href="./uchikake.html" id="storyLink" data-i18n="storyLink">Read the story of the uchikake and montsuki hakama</a>
-      <!-- 打掛ギャラリー。画像が1枚も無ければ JS が丸ごと消す -->
-      <div id="gallerySlot"></div>
-      <a class="sub-btn" href="./faq.html" id="faqLink" data-i18n="faqLink">FAQ: What is an uchikake? Prices and what to expect</a>
-    </div>
-  </div>
 
   <div class="card" id="loadingCard">
     <p data-i18n="loading">Loading availability…</p>
   </div>
 
   <form id="bookingForm" class="hidden" novalidate>
+
+    <!-- プランと料金の早見（2026-12-28）。中身は renderPriceLead() が、GASの金額・時間と6言語のプラン名で作る -->
+    <div class="card" id="priceLeadCard">
+      <dl class="price-lead" id="priceLead"></dl>
+      <p class="price-lead-links"><a href="#introCard" data-i18n="introTitle">What is an uchikake?</a></p>
+    </div>
 
     <!--
       人数を最初に聞く。
@@ -1366,7 +1551,7 @@
       -->
       <div class="options-box hidden" id="optionsBox">
         <h3 data-i18n="optionsTitle">Add-ons (optional)</h3>
-        <p class="field-hint" data-i18n="optionsNote">For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.</p>
+        <p class="field-hint" data-i18n="optionsNote">For adult women only. Choose how many guests want each add-on.</p>
         <div id="optionsList"></div>
       </div>
     </div>
@@ -1429,6 +1614,7 @@
         <p class="field-hint" data-i18n="minpakuNameHint">We use this to confirm your discount and may check it on the day.</p>
         <!-- 割引は民泊を選んだ人にだけ見せる（2026-12-16 藤田さん） -->
         <p class="discount-live hidden" id="discountLive" role="status" aria-live="polite"></p>
+        <p class="field-hint" data-i18n="optionsDiscountNote">Couple and family discounts do not apply to add-ons.</p>
       </div>
 
       <!--
@@ -1513,6 +1699,12 @@
       キャンセルポリシーへの同意。前日・当日のキャンセルは100%頂くため、
       「読んでいない」と言われる余地を残さないよう明示的に取る。
     -->
+    <div class="cancel-brief">
+      <span class="cb-head" data-i18n="policyCancelTitle">Cancellation policy</span>
+      <span data-i18n="cancelFree">7 or more days before</span><span data-i18n="cancelFreeRate">Free</span>
+      <span data-i18n="cancelHalf">6 to 2 days before</span><span>50%</span>
+      <span data-i18n="cancelFull">Day before / same day / no-show</span><span>100%</span>
+    </div>
     <label class="agree-row" for="agreeInput">
       <input type="checkbox" id="agreeInput" required>
       <span data-i18n="agreeLabel">I agree to the cancellation policy and the handling of my personal information</span>
@@ -1542,6 +1734,43 @@
       <h3 data-i18n="cancelHeading">Cancellations and changes</h3>
       <a class="cancel-link" id="cancelMailLink" href="#" data-i18n="cancelMailBtn">Cancel or change by email</a>
       <p class="field-hint" data-i18n="cancelMailHint">You can also just reply to your confirmation email.</p>
+    </div>
+  </div>
+
+  <div class="card" id="introCard">
+    <!--
+      「打掛とは？」のカード（2026-11-10。2026-12-28 に、予約フォームの上から下へ移した。何の体験かは表紙で伝わるため）。
+      ①打掛の一言 ②浴衣・着物・打掛の3行の見比べ（打掛の行だけ目立たせる） ③短い3点。
+      文言は言語ごとに I18N（introLead・cmp*・introPoint*）で差し替える。
+    -->
+    <h2 data-i18n="introTitle">What is an uchikake?</h2>
+    <p class="intro-summary" data-i18n="introLead">The uchikake is the gorgeous robe a Japanese bride wears at her wedding — Japan’s traditional wedding gown. Wear it for photos in a hotel overlooking Osaka Castle.</p>
+    <dl class="kimono-compare">
+      <div class="row"><dt data-i18n="cmpYukata">Yukata</dt><dd data-i18n="cmpYukataDesc">A light cotton robe for summer festivals</dd></div>
+      <div class="row"><dt data-i18n="cmpKimono">Kimono</dt><dd data-i18n="cmpKimonoDesc">Formal wear for outings and celebrations</dd></div>
+      <div class="row is-us"><dt data-i18n="cmpUchikake">Uchikake</dt><dd data-i18n="cmpUchikakeDesc">The bride’s kimono, worn over another kimono. Gold embroidery and a long, flowing hem. The most formal of all</dd></div>
+    </dl>
+    <!-- ご夫婦・カップル（2026-11-10）。男性の紋付袴も受けられること、和装で最も格式の高い正装を一緒に楽しめることを、目立たせる -->
+    <div class="couple-note">
+      <p class="couple-title" data-i18n="coupleTitle">For couples, and for families</p>
+      <p class="couple-body" data-i18n="coupleBody">Women wear the uchikake; men wear the montsuki hakama, a formal crested kimono with hakama trousers. Couples and families can wear Japan’s most formal traditional attire together.</p>
+    </div>
+    <ul class="intro-points">
+      <li data-i18n="introPoint1">Take photos with your own smartphone. Our staff can press the shutter for you</li>
+      <li data-i18n="introPoint2">Indoors, so rain or shine. On a fine day, the garden with its castle view too</li>
+      <li data-i18n="introPoint3">Children’s kimonos are available too</li>
+    </ul>
+    <!--
+      もっと知る（2026-11-10）。ここから下は、押すところ。ぜんぶボタンの形にして、上の読み物と見分けがつくようにする。
+      ①塗りつぶしの大きなボタン＝まず読んでほしい物語 ②枠線のボタン＝お衣装の写真 ③枠線のボタン＝よくある質問
+    -->
+    <div class="intro-actions">
+      <p class="actions-head" data-i18n="moreLabel">Learn more</p>
+      <p class="actions-label" data-i18n="storyInvite">Please start here. It tells the story and traditions of the uchikake and the montsuki hakama.</p>
+      <a class="story-btn" href="./uchikake.html" id="storyLink" data-i18n="storyLink">Read the story of the uchikake and montsuki hakama</a>
+      <!-- 打掛ギャラリー。画像が1枚も無ければ JS が丸ごと消す -->
+      <div id="gallerySlot"></div>
+      <a class="sub-btn" href="./faq.html" id="faqLink" data-i18n="faqLink">FAQ: What is an uchikake? Prices and what to expect</a>
     </div>
   </div>
 
@@ -1596,6 +1825,9 @@
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbzVEvnI5_In7_s1IZyMWR92FMGs1ZKqoOmsctqKaVL6g1DAGpIvXUlCMHnusHR31fLlLA/exec';
 
   var SUPPORTED_LANGS = ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'fr'];
+
+  // ホテルのフロント。ほかのページ（access・faq・uchikake）と同じ番号
+  var SALON_PHONE = '06-6941-1122';
   var LANG_LABELS = { ja: '日本語', en: 'English', 'zh-CN': '简体中文', 'zh-TW': '繁體中文', ko: '한국어', fr: 'Français' };
 
   // ==========================================================
@@ -1662,7 +1894,16 @@
       photoAlt: '{plan} の様子',
       photoBtn: 'こんな写真が撮れます',
       galleryBtn: 'お衣装（打掛）を見る',
-      introSkip: 'スキップ',
+      // 表紙（2026-12-28）
+      swipeHint: '横にスワイプして、ページをめくる',
+      prevPage: '前のページ',
+      nextPage: '次のページ',
+      langLabel: '言語',
+      coverBookNow: 'ご予約へ',
+      coverLine2: '女性は打掛、男性は紋付袴。',
+      coverAgain: '表紙をもう一度見る',
+      coverAlt1: '色鮮やかな打掛を着た女性。後ろに大阪城が見える',
+      coverAlt2: '紋付袴の男性、紫の着物の女性、着物のお子様。後ろに大阪城が見える',
       introLead1: '大阪城が見える、特別なホテルで',
       introLead2: '日本の花嫁衣装を、着てみませんか？',
       galleryNote: 'お衣装は当日、ご用意のある中からお選びいただけます。写真は一例で、在庫により異なる場合があります。女性の大人用です。',
@@ -1715,7 +1956,8 @@
       discountLiveFamily: '本格着付けの方はファミリー割（20%引き）になります',
       discountLiveAmount: '（−{amount}）',
       optionsTitle: '追加オプション（任意）',
-      optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。カップル割・ファミリー割はオプションには適用されません。',
+      optionsNote: '大人の女性が対象です。使いたい方の人数を選んでください。',
+      optionsDiscountNote: 'カップル割・ファミリー割はオプションには適用されません。',
       optionMax: '1組{n}名まで',
       nailSamplesBtn: 'ネイルチップの見本を見る',
       nailNote: '見本の写真です。デザインは当日、ご用意のある中からお選びいただけます。',
@@ -1853,7 +2095,16 @@
       photoAlt: 'Photo from the {plan} plan',
       photoBtn: 'See what your photos could look like',
       galleryBtn: 'See our uchikake',
-      introSkip: 'Skip',
+      // 表紙（2026-12-28）
+      swipeHint: 'Swipe to turn the page',
+      prevPage: 'Previous page',
+      nextPage: 'Next page',
+      langLabel: 'Language',
+      coverBookNow: 'Book now',
+      coverLine2: 'Uchikake for her, montsuki hakama for him.',
+      coverAgain: 'See the cover again',
+      coverAlt1: 'A woman in a colorful uchikake, with Osaka Castle behind her',
+      coverAlt2: 'A man in a montsuki hakama, a woman in a purple kimono and a child in a kimono, with Osaka Castle behind them',
       introLead1: 'At a hotel with a view of Osaka Castle',
       introLead2: 'Why not try on a Japanese bride\u2019s robe?',
       galleryNote: 'On the day you choose from the robes available. Photos are examples and the selection may differ. These are for adult women.',
@@ -1906,7 +2157,8 @@
       discountLiveFamily: 'Family discount (20% off) on Full Kimono Dressing',
       discountLiveAmount: ' (you save {amount})',
       optionsTitle: 'Add-ons (optional)',
-      optionsNote: 'For adult women only. Choose how many guests want each add-on. Couple and family discounts do not apply to add-ons.',
+      optionsNote: 'For adult women only. Choose how many guests want each add-on.',
+      optionsDiscountNote: 'Couple and family discounts do not apply to add-ons.',
       optionMax: 'Up to {n} per booking',
       nailSamplesBtn: 'See nail tip samples',
       nailNote: 'Sample photos. On the day you choose your design from those available.',
@@ -2044,7 +2296,16 @@
       photoAlt: '{plan} 的照片',
       photoBtn: '看看能拍出怎样的照片',
       galleryBtn: '查看打褂',
-      introSkip: '跳过',
+      // 表紙（2026-12-28）
+      swipeHint: '左右滑动，翻页阅读',
+      prevPage: '上一页',
+      nextPage: '下一页',
+      langLabel: '语言',
+      coverBookNow: '立即预约',
+      coverLine2: '女士穿打褂，男士穿纹付袴。',
+      coverAgain: '再看一次封面',
+      coverAlt1: '身穿华丽打褂的女士，身后可见大阪城',
+      coverAlt2: '身穿纹付袴的男士、紫色和服的女士与穿和服的孩子，身后可见大阪城',
       introLead1: '在可眺望大阪城的特别酒店',
       introLead2: '来试穿一次日本新娘的礼服吧？',
       galleryNote: '当天可从现有的和服中挑选。照片仅为示例，实际可选款式可能不同。为成人女性用。',
@@ -2097,7 +2358,8 @@
       discountLiveFamily: '正式和服着装享家庭优惠（8折）',
       discountLiveAmount: '（优惠{amount}）',
       optionsTitle: '附加项目（可选）',
-      optionsNote: '仅限成年女性。请选择需要的人数。情侣优惠与家庭优惠不适用于附加项目。',
+      optionsNote: '仅限成年女性。请选择需要的人数。',
+      optionsDiscountNote: '情侣优惠与家庭优惠不适用于附加项目。',
       optionMax: '每组最多{n}位',
       nailSamplesBtn: '查看美甲贴片样品',
       nailNote: '样品照片。款式请于当天从现有的中挑选。',
@@ -2235,7 +2497,16 @@
       photoAlt: '{plan} 的照片',
       photoBtn: '看看能拍出怎樣的照片',
       galleryBtn: '查看打褂',
-      introSkip: '略過',
+      // 表紙（2026-12-28）
+      swipeHint: '左右滑動，翻頁閱讀',
+      prevPage: '上一頁',
+      nextPage: '下一頁',
+      langLabel: '語言',
+      coverBookNow: '立即預約',
+      coverLine2: '女士穿打褂，男士穿紋付袴。',
+      coverAgain: '再看一次封面',
+      coverAlt1: '身穿華麗打褂的女士，身後可見大阪城',
+      coverAlt2: '身穿紋付袴的男士、紫色和服的女士與穿和服的孩子，身後可見大阪城',
       introLead1: '在可眺望大阪城的特別飯店',
       introLead2: '來試穿一次日本新娘的禮服吧？',
       galleryNote: '當天可從現有的和服中挑選。照片僅為範例，實際可選款式可能不同。為成人女性用。',
@@ -2288,7 +2559,8 @@
       discountLiveFamily: '正式和服著裝享家庭優惠（8折）',
       discountLiveAmount: '（優惠{amount}）',
       optionsTitle: '附加項目（選填）',
-      optionsNote: '僅限成年女性。請選擇需要的人數。情侶優惠與家庭優惠不適用於附加項目。',
+      optionsNote: '僅限成年女性。請選擇需要的人數。',
+      optionsDiscountNote: '情侶優惠與家庭優惠不適用於附加項目。',
       optionMax: '每組最多{n}位',
       nailSamplesBtn: '查看美甲貼片樣品',
       nailNote: '樣品照片。款式請於當天從現有的中挑選。',
@@ -2426,7 +2698,16 @@
       photoAlt: '{plan} 사진',
       photoBtn: '이런 사진을 찍을 수 있습니다',
       galleryBtn: '우치카케 보기',
-      introSkip: '건너뛰기',
+      // 表紙（2026-12-28）
+      swipeHint: '옆으로 넘기며 읽어 보세요',
+      prevPage: '이전 페이지',
+      nextPage: '다음 페이지',
+      langLabel: '언어',
+      coverBookNow: '예약하기',
+      coverLine2: '여성은 우치카케, 남성은 몬쓰키 하카마.',
+      coverAgain: '표지 다시 보기',
+      coverAlt1: '화려한 우치카케를 입은 여성. 뒤로 오사카성이 보인다',
+      coverAlt2: '몬쓰키 하카마를 입은 남성, 보라색 기모노를 입은 여성과 기모노 차림의 아이. 뒤로 오사카성이 보인다',
       introLead1: '오사카성이 보이는 특별한 호텔에서',
       introLead2: '일본 신부의 예복을 입어 보시겠어요?',
       galleryNote: '당일 준비된 것 중에서 고르실 수 있습니다. 사진은 예시이며 실제 선택 가능한 것은 다를 수 있습니다. 성인 여성용입니다.',
@@ -2479,7 +2760,8 @@
       discountLiveFamily: '정통 기모노 착장은 패밀리 할인(20%)이 적용됩니다',
       discountLiveAmount: ' ({amount} 할인)',
       optionsTitle: '추가 옵션 (선택)',
-      optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요. 커플 할인·패밀리 할인은 옵션에는 적용되지 않습니다.',
+      optionsNote: '성인 여성만 이용할 수 있습니다. 원하시는 인원수를 선택해 주세요.',
+      optionsDiscountNote: '커플 할인·패밀리 할인은 옵션에는 적용되지 않습니다.',
       optionMax: '1팀 최대 {n}명',
       nailSamplesBtn: '네일 팁 샘플 보기',
       nailNote: '샘플 사진입니다. 디자인은 당일 준비된 것 중에서 고르실 수 있습니다.',
@@ -2617,7 +2899,16 @@
       photoAlt: 'Photo de la formule {plan}',
       photoBtn: 'Voir un exemple de photo',
       galleryBtn: 'Voir nos uchikake',
-      introSkip: 'Passer',
+      // 表紙（2026-12-28）
+      swipeHint: 'Faites glisser pour tourner la page',
+      prevPage: 'Page précédente',
+      nextPage: 'Page suivante',
+      langLabel: 'Langue',
+      coverBookNow: 'Réserver',
+      coverLine2: 'Uchikake pour elle, montsuki hakama pour lui.',
+      coverAgain: 'Revoir la couverture',
+      coverAlt1: 'Une femme en uchikake coloré, devant le château d’Osaka',
+      coverAlt2: 'Un homme en montsuki hakama, une femme en kimono violet et un enfant en kimono, devant le château d’Osaka',
       introLead1: "Dans un hôtel avec vue sur le château d'Osaka",
       introLead2: 'Et si vous portiez la tenue d\u2019une mariée japonaise\u00a0?',
       galleryNote: "Le jour même, vous choisissez parmi les modèles disponibles. Photos données à titre d'exemple\u00a0; la sélection peut différer. Réservé aux femmes adultes.",
@@ -2670,7 +2961,8 @@
       discountLiveFamily: 'Remise famille (20\u00a0%) sur l\'Habillage Kimono Complet',
       discountLiveAmount: ' (économie de {amount})',
       optionsTitle: 'Options supplémentaires (facultatif)',
-      optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées. Les remises couple et famille ne s\'appliquent pas aux options.',
+      optionsNote: 'Réservées aux femmes adultes. Indiquez le nombre de personnes concernées.',
+      optionsDiscountNote: 'Les remises couple et famille ne s\'appliquent pas aux options.',
       optionMax: 'Jusqu\'à {n} par réservation',
       nailSamplesBtn: 'Voir les échantillons de faux ongles',
       nailNote: 'Photos d\'échantillons. Le jour même, vous choisissez le modèle parmi ceux disponibles.',
@@ -2826,36 +3118,23 @@
   /**
    * プランごとのサンプル写真（各1枚）。
    *
-   * カードには出さず、「こんな写真が撮れます」のボタンから開く。
-   * 常時表示にすると縦に伸びて、価格やプラン内容が下に押し出されるため。
+   * 「こんな写真が撮れます」のボタンから開く。カードには小さな写真（MENU_THUMBS）だけを、
+   * 価格と内容の下に出す（上に置くと、価格が下に押し出されるため）。
    *
-   * ファイルが無いプランはボタンごと出さない。
-   * 押しても何も出ないほうが、お客様には不具合に見える。
+   * ページを開いたときには読まない（2026-12-28）。押したときに1枚ずつ読む。
+   * 前は、あるかどうかを調べるために全部（21枚・約5MB）を先に読んでいた。
+   * 読めない写真は、開いたときに飛ばす（photoViewerImg の error）。
    */
   var MENU_PHOTOS = {
     taiken: ['images/taiken.jpg', 'images/kimono-11.jpg', 'images/kimono-12.jpg'],
     honkaku: ['images/honkaku.jpg', 'images/kimono-13.jpg', 'images/kimono-14.jpg', 'images/kimono-15.jpg'],
   };
 
-  /** 実在が確認できた分だけ入る（調べ終わるまで undefined） */
-  var menuPhotosAvailable = {};
-
-  /**
-   * 導入スライドに流す写真。
-   *
-   * 雰囲気を伝えるためのもので、判断材料ではない。
-   * プランの違いを示す写真（MENU_PHOTOS）とは役割が違う。
-   * 流れて消えるものには雰囲気を、止まって見るものには事実を。
-   *
-   * 1枚目が無ければ演出ごと出さない。
-   */
-  var INTRO_PHOTOS = [
-    'images/intro-1.jpg',
-    'images/intro-2.jpg',
-    'images/honkaku.jpg',
-    'images/kimono-13.jpg',
-    'images/kimono-15.jpg',
-  ];
+  /** プランのカードに出す小さな写真（幅480px。大きい写真は、押したときに読む） */
+  var MENU_THUMBS = {
+    taiken: 'images/thumb-taiken.jpg',
+    honkaku: 'images/thumb-honkaku.jpg',
+  };
 
   /**
    * 打掛ギャラリー。
@@ -2884,9 +3163,6 @@
     'images/kimono-15.jpg',
   ];
 
-  /** 実在が確認できた分だけ入る */
-  var galleryAvailable = [];
-
   /**
    * レンタルネイルチップの見本（2026-11-05）。
    *
@@ -2895,7 +3171,6 @@
    * 実在する分だけを使う。1枚も無ければ、見本のボタンごと出さない。
    */
   var NAIL_PHOTOS = ['images/nail-1.jpg', 'images/nail-2.jpg'];
-  var nailAvailable = [];
 
   /**
    * カップル割・ファミリー割（2026-12-15 美容室から依頼）。
@@ -3022,6 +3297,9 @@
     return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
   }
 
+  /** 表紙の中のボタンの読み上げ・言語の一覧を、いまの言語で描き直す（中身は setupCover が入れる） */
+  var renderCoverLabels = null;
+
   // ==========================================================
   // DOM要素
   // ==========================================================
@@ -3041,7 +3319,6 @@
     countryCodeInput: document.getElementById('countryCodeInput'),
     agreeInput: document.getElementById('agreeInput'),
     gallerySlot: document.getElementById('gallerySlot'),
-    introSlides: document.getElementById('introSlides'),
     photoNav: document.getElementById('photoNav'),
     photoCount: document.getElementById('photoCount'),
     viewerNote: document.getElementById('viewerNote'),
@@ -3133,6 +3410,7 @@
   });
   // ?lang= で開いたときも、アクセス・よくある質問へのリンクに最初から言語を付けておく
   updateAccessLinks();
+  renderPhone();
   sendHit('view');
   fetchAvailability();
 
@@ -3160,11 +3438,25 @@
    * 名称を添える。言語を切り替えたら呼び直す必要がある。
    */
   function renderPhone() {
-    if (!state.config) return;
-    var phone = state.config.salonPhone;
-    el.footerPhone.textContent = phone
-      ? phone + '（' + t('phoneLabelFront') + '）'
-      : '';
+    fillPhone(el.footerPhone);
+  }
+
+  /**
+   * 押すとかけられる電話番号にする（2026-12-28）。
+   * 海外の電話からもつながるよう、リンクは +81 の形。日本語以外では、見た目も +81 にする。
+   * GAS から番号を受け取る前・受け取れなかったときは、ほかのページと同じ番号（SALON_PHONE）を使う。
+   */
+  function fillPhone(box) {
+    var phone = (state.config && state.config.salonPhone) || SALON_PHONE;
+    var intl = '+81 ' + phone.replace(/^0/, '');
+    var a = document.createElement('a');
+    a.href = 'tel:' + intl.replace(/[^+\d]/g, '');
+    a.textContent = state.lang === 'ja' ? phone : intl;
+    var cjk = /^(ja|zh)/.test(state.lang);
+    box.textContent = '';
+    box.appendChild(a);
+    box.appendChild(document.createTextNode(
+      (cjk ? '（' : ' (') + t('phoneLabelFront') + (cjk ? '）' : ')')));
   }
 
   function renderLangSwitch() {
@@ -3175,30 +3467,28 @@
       btn.textContent = LANG_LABELS[lang];
       if (lang === state.lang) btn.classList.add('active');
       btn.addEventListener('click', function () {
-        state.lang = lang;
-        document.documentElement.lang = lang;
-        renderLangSwitch();
-        applyStaticI18n();
-        updateAccessLinks();
-        renderGalleryButton();
-        // 演出の途中で言語を変えられることがある。
-        // 押せないボタンが残ると、閉じ方が分からなくなる。
-        var sk = document.querySelector('.intro-skip');
-        if (sk) sk.textContent = t('introSkip');
-        var ld1 = document.querySelector('.intro-lead .lead-1');
-        var ld2 = document.querySelector('.intro-lead .lead-2');
-        if (ld1) ld1.textContent = t('introLead1');
-        if (ld2) ld2.textContent = t('introLead2');
-        if (state.config) {
-          renderMenus();
-          renderPeopleOptions();
-          renderSlotsForDate();
-          renderSummary();
-          renderPhone();
-        }
+        setLang(lang);
       });
       el.langSwitch.appendChild(btn);
     });
+  }
+
+  /** 言語を変える。予約ページの切り替えと、表紙の切り替えの両方から呼ぶ */
+  function setLang(lang) {
+    state.lang = lang;
+    document.documentElement.lang = lang;
+    renderLangSwitch();
+    applyStaticI18n();
+    updateAccessLinks();
+    renderGalleryButton();
+    renderPhone();
+    if (state.config) {
+      renderPriceLead();
+      renderMenus();
+      renderPeopleOptions();
+      renderSlotsForDate();
+      renderSummary();
+    }
   }
 
   function applyStaticI18n() {
@@ -3209,6 +3499,10 @@
       var key = node.getAttribute('data-i18n');
       node.textContent = t(key);
     });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (img) {
+      img.alt = t(img.getAttribute('data-i18n-alt'));
+    });
+    if (renderCoverLabels) renderCoverLabels();
     el.submitBtn.querySelector('span').textContent = t('submitBtn');
     // 紹介先の選択肢も言語に合わせる（初期化前は REFERRAL_IDS がまだ無い）
     if (el.referralInput && REFERRAL_IDS) renderReferralOptions();
@@ -3249,19 +3543,48 @@
     el.bookingForm.classList.remove('hidden');
     renderPhone();
 
+    renderPriceLead();
     renderMenus();
     renderPeopleOptions();
     setupDateInput();
+    renderSlotsForDate();
     renderSummary();
+  }
+
+  /**
+   * プランと料金の早見（2026-12-28）。人数を聞く前に、いくら・何分かを見せる。
+   * 閲覧数を見ると、外国語で開いた人のほとんどが、プランを選ぶ前に離れていたため。
+   * 金額と時間は GAS の値だけを使う（同じ数字を2か所に持たない）。
+   */
+  function renderPriceLead() {
+    var box = document.getElementById('priceLead');
+    box.innerHTML = '';
+    ['taiken', 'honkaku'].forEach(function (id) {
+      var menu = state.menus && state.menus[id];
+      if (!menu) return;
+      var row = document.createElement('div');
+      row.className = 'row';
+      var dt = document.createElement('dt');
+      dt.textContent = MENU_NAMES[id][state.lang] || MENU_NAMES[id].en;
+      var time = document.createElement('small');
+      time.textContent = t('durationLabel').replace('{min}', String(menu.prepMinutes + menu.shootMinutes));
+      dt.appendChild(time);
+      var dd = document.createElement('dd');
+      dd.textContent = menu.priceInclTax.toLocaleString() + t('priceUnit');
+      var per = document.createElement('small');
+      per.textContent = t('perPerson');
+      dd.appendChild(per);
+      row.appendChild(dt);
+      row.appendChild(dd);
+      box.appendChild(row);
+    });
   }
 
   function showLoadError() {
     el.loadingCard.classList.add('hidden');
     el.loadErrorCard.classList.remove('hidden');
-    if (state.config && state.config.salonPhone) {
-      el.salonPhoneOut.textContent = state.config.salonPhone
-        + '（' + t('phoneLabelFront') + '）';
-    }
+    // 空き状況を読めなかったときこそ、電話番号が要る
+    fillPhone(el.salonPhoneOut);
   }
 
   // ==========================================================
@@ -3400,47 +3723,10 @@
       : (DEFAULT_COUNTRY_BY_LANG[state.lang] || '+81');
   }
 
-  /**
-   * 写真が実在するか調べ、あればボタンを足す。
-   *
-   * 存在しないファイルは読み込みに失敗するので、
-   * 成功したものだけをボタンにする。写真が届く前でも、
-   * 何も出ないだけで見た目は崩れない。
-   */
+  /** プランのカードに、写真つきのボタンを足す。写真の登録が無いプランには出さない */
   function addPhotoButton(slot, menuId) {
-    if (!slot) return;
-    var candidates = MENU_PHOTOS[menuId];
-    if (!candidates || !candidates.length) return;
-
-    // 一度調べた結果は覚えておく。
-    // 言語を切り替えるとカードを作り直すため、毎回調べ直していると
-    // 調べ終わる前に作り直され、ボタンが二度と出なくなる。
-    if (menuPhotosAvailable[menuId]) {
-      if (menuPhotosAvailable[menuId].length) slot.appendChild(buildPhotoButton(menuId));
-      return;
-    }
-
-    var pending = candidates.length;
-    var found = [];
-    candidates.forEach(function (src, i) {
-      var probe = new Image();
-      probe.onload = function () { found[i] = src; if (--pending === 0) finish(); };
-      probe.onerror = function () { if (--pending === 0) finish(); };
-      probe.src = src;
-    });
-
-    function finish() {
-      menuPhotosAvailable[menuId] = found.filter(function (x) { return !!x; });
-      if (!menuPhotosAvailable[menuId].length) return;
-      // 調べている間にカードが作り直された可能性があるので、
-      // 現在の差し込み先を取り直す
-      var current = document.querySelector(
-        '.menu-option[data-menu="' + menuId + '"] .photo-slot');
-      var target = current || slot;
-      if (!target.querySelector('.photo-btn')) {
-        target.appendChild(buildPhotoButton(menuId));
-      }
-    }
+    if (!slot || !(MENU_PHOTOS[menuId] || []).length) return;
+    slot.appendChild(buildPhotoButton(menuId));
   }
 
   /** 「こんな写真が撮れます」ボタンを作る */
@@ -3448,7 +3734,19 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'photo-btn';
-    btn.textContent = t('photoBtn');
+    if (MENU_THUMBS[menuId]) {
+      var im = document.createElement('img');
+      im.className = 'thumb';
+      im.alt = '';
+      im.width = 480;
+      im.height = 640;
+      im.loading = 'lazy';
+      im.onerror = function () { im.remove(); btn.classList.remove('has-thumb'); };
+      im.src = MENU_THUMBS[menuId];
+      btn.classList.add('has-thumb');
+      btn.appendChild(im);
+    }
+    btn.appendChild(document.createTextNode(t('photoBtn')));
     btn.addEventListener('click', function (ev) {
       // ボタンを押しただけでプランが選ばれないようにする
       ev.stopPropagation();
@@ -3461,7 +3759,7 @@
   var viewerState = { list: [], index: 0, altKey: 'photoAlt', altArg: '' };
 
   function openPhotoViewer(menuId) {
-    var list = menuPhotosAvailable[menuId];
+    var list = MENU_PHOTOS[menuId];
     if (!list || !list.length) return;
     var planName = MENU_NAMES[menuId]
       ? (MENU_NAMES[menuId][state.lang] || MENU_NAMES[menuId].en)
@@ -3473,15 +3771,15 @@
 
   /** ネイルチップの見本を開く。デザインは当日選ぶので、写真は一例 */
   function openNailSamples() {
-    if (!nailAvailable.length) return;
-    viewerState = { list: nailAvailable, index: 0, altKey: 'nailAlt', altArg: '' };
+    if (!NAIL_PHOTOS.length) return;
+    viewerState = { list: NAIL_PHOTOS, index: 0, altKey: 'nailAlt', altArg: '' };
     el.viewerNote.textContent = t('nailNote');
     showViewer();
   }
 
   function openGallery() {
-    if (!galleryAvailable.length) return;
-    viewerState = { list: galleryAvailable, index: 0, altKey: 'galleryAlt', altArg: '' };
+    if (!GALLERY_PHOTOS.length) return;
+    viewerState = { list: GALLERY_PHOTOS, index: 0, altKey: 'galleryAlt', altArg: '' };
     el.viewerNote.textContent = t('galleryNote');
     showViewer();
   }
@@ -3501,6 +3799,16 @@
       : t(viewerState.altKey).replace('{n}', String(i + 1));
     el.photoCount.textContent = (i + 1) + ' / ' + viewerState.list.length;
   }
+
+  // 読めない写真は一覧から外して、次を出す。1枚も無ければ閉じる
+  el.photoViewerImg.addEventListener('error', function () {
+    if (!el.photoViewerImg.getAttribute('src')) return;
+    var i = viewerState.index;
+    viewerState.list = viewerState.list.filter(function (x, k) { return k !== i; });
+    if (!viewerState.list.length) { closePhotoViewer(); return; }
+    viewerState.index = i % viewerState.list.length;
+    showViewer();
+  });
 
   function moveViewer(step) {
     var n = viewerState.list.length;
@@ -3536,159 +3844,189 @@
   });
 
   /**
-   * ギャラリーの画像を調べ、1枚でもあればボタンを出す。
+   * 表紙（2026-12-28）。写真2枚を横にめくり、3枚目（透明）まで来たら予約ページへ渡す。
    *
-   * 画像が届いていない間はボタンごと出さない。
-   * 押しても何も出ないボタンは、お客様には不具合に見える。
+   * めくり方：横に払う／‹ ›／左右の矢印キー／マウスのホイール（uchikake.html と同じ）。
+   * すぐ予約へ：「ご予約へ」／縦に払う／Esc。
+   * 表紙が出ている間も、空き状況の読み込みは裏で進む。
+   *
+   * 出すかどうかは head の小さなスクリプトが決め、html.has-cover を付けている。
    */
-  /**
-   * 導入演出を動かす。
-   *
-   *   ① 文字だけが、ふわっと2行浮かび上がる
-   *   ② 文字が消えて、写真がフェードインする
-   *   ③ 畳んで、予約フォームに場を渡す
-   *
-   * 写真より先に言葉を置く。いきなり写真が出るより、
-   * 一拍あったほうが「何の店か」が入ってから絵を見られる。
-   *
-   * 1枚目が読めた時点で始め、残りは裏で読む。
-   * 全部揃うのを待つと、予約フォームが出るまでが遅くなる。
-   *
-   * 2回目以降は出さない。予約しに来た人にとって、
-   * 演出は待たされる時間でしかない。
-   * 「きれいだが毎回出る」が一番嫌われる。
-   */
-  function setupIntroSlides() {
-    var box = el.introSlides;
-    if (!box) return;
+  function setupCover() {
+    var root = document.documentElement;
+    var book = document.getElementById('coverBook');
+    var track = document.getElementById('cbTrack');
+    var prev = document.getElementById('cbPrev');
+    var next = document.getElementById('cbNext');
+    var count = document.getElementById('cbCount');
+    var again = document.getElementById('coverAgain');
+    var langBtn = document.getElementById('cbLangBtn');
+    var langList = document.getElementById('cbLangList');
+    var photos = book.querySelectorAll('img');
+    var PAGES = 2;   // 写真のページの数（透明なページは数えない）
+    var cur = 0;
+    var ticking = false;
+    var wheelAt = 0;
+    var touch = null;
 
-    // 同じセッションで一度見せたら、もう出さない。
-    // private mode などで例外が出ることがあるので囲む。
-    try {
-      if (sessionStorage.getItem('introSeen')) return;
-    } catch (ignore) {}
-
-    var probe = new Image();
-    probe.onerror = function () { /* 写真が無ければ何もしない */ };
-    probe.onload = function () {
-      start();
-    };
-    probe.src = INTRO_PHOTOS[0];
-
-    function start() {
-      box.classList.remove('hidden');
-      try { sessionStorage.setItem('introSeen', '1'); } catch (ignore) {}
-
-      // 動きを減らす設定なら、全体を短く済ませる
-      var reduce = window.matchMedia
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // --- ① 文字 ---
-      var lead = document.createElement('div');
-      lead.className = 'intro-lead';
-      var l1 = document.createElement('span');
-      l1.className = 'lead-1';
-      l1.textContent = t('introLead1');
-      var l2 = document.createElement('span');
-      l2.className = 'lead-2';
-      l2.textContent = t('introLead2');
-      lead.appendChild(l1);
-      lead.appendChild(l2);
-      box.appendChild(lead);
-
-      // --- ② 写真 ---
-      var slides = INTRO_PHOTOS.map(function (src, i) {
-        var d = document.createElement('div');
-        d.className = 'intro-slide';
-        var img = document.createElement('img');
-        // 1枚目以外は裏で読ませる
-        if (i > 0) img.loading = 'lazy';
-        img.src = src;
-        img.alt = '';
-        d.appendChild(img);
-        box.appendChild(d);
-        return d;
-      });
-
-      var skip = document.createElement('button');
-      skip.type = 'button';
-      skip.className = 'intro-skip';
-      skip.textContent = t('introSkip');
-      skip.addEventListener('click', close);
-      box.appendChild(skip);
-
-      // 時間の割り振り。文字を読む間を先に取り、そのあと写真へ渡す。
-      var t1 = reduce ? 200 : 400;    // 1行目が出るまで
-      var t2 = reduce ? 500 : 1400;   // 2行目が出るまで
-      var tPhoto = reduce ? 1200 : 3400;  // 写真に切り替わるまで
-      var hold = reduce ? 700 : 1100;     // 写真1枚あたり（枚数が増えても尺が伸びすぎないよう短縮）
-
-      var timers = [];
-      timers.push(setTimeout(function () {
-        lead.classList.add('is-active');
-        l1.classList.add('is-in');
-      }, t1));
-      timers.push(setTimeout(function () { l2.classList.add('is-in'); }, t2));
-
-      var at = 0;
-      var timer = null;
-      timers.push(setTimeout(function () {
-        // 文字を先に引いてから写真を出す。重ねると両方読めない。
-        lead.classList.remove('is-active');
-        slides[0].classList.add('is-active');
-        timer = setInterval(function () {
-          slides[at].classList.remove('is-active');
-          at++;
-          if (at >= slides.length) { close(); return; }
-          slides[at].classList.add('is-active');
-        }, hold);
-      }, tPhoto));
-
-      // スクロールされたら、見たいものが下にあるということ。すぐ畳む。
-      window.addEventListener('scroll', close, { passive: true, once: true });
-      box.addEventListener('click', close);
-
-      var closed = false;
-      function close() {
-        if (closed) return;
-        closed = true;
-        timers.forEach(clearTimeout);
-        if (timer) clearInterval(timer);
-        box.classList.add('is-done');
-        // 畳み終わってから消す。途中で消すと高さが飛ぶ
-        setTimeout(function () { box.classList.add('hidden'); }, 600);
-      }
+    function isOpen() { return root.classList.contains('has-cover'); }
+    function reduced() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
-  }
 
-  function setupGallery() {
-    var pending = GALLERY_PHOTOS.length;
-    var found = [];
+    // 表紙の下にある予約ページは、動かず・押せず・読み上げられないようにする
+    function setInert(on) {
+      Array.prototype.forEach.call(document.body.children, function (n) {
+        if (n !== book && n.tagName !== 'SCRIPT') n.inert = on;
+      });
+    }
 
-    GALLERY_PHOTOS.forEach(function (src, i) {
-      var probe = new Image();
-      probe.onload = function () {
-        found[i] = src;
-        if (--pending === 0) finish();
-      };
-      probe.onerror = function () {
-        if (--pending === 0) finish();
-      };
-      probe.src = src;
+    function open() {
+      root.classList.add('has-cover');
+      book.classList.remove('is-leaving');
+      setInert(true);
+      window.scrollTo(0, 0);
+      cur = 0;
+      track.scrollLeft = 0;
+      // 1枚目を先に読み、読めたら2枚目を裏で読む
+      photos[0].loading = 'eager';
+      if (photos[0].complete) photos[1].loading = 'eager';
+      else photos[0].onload = photos[0].onerror = function () { photos[1].loading = 'eager'; };
+      update();
+    }
+
+    /** 表紙を消して、予約ページに渡す */
+    function finish() {
+      if (!isOpen()) return;
+      try { sessionStorage.setItem('introSeen', '1'); } catch (ignore) {}
+      setLangList(false);
+      root.classList.remove('has-cover');
+      setInert(false);
+      again.classList.remove('hidden');
+      // 読み上げ・キーボードの人が、予約ページの頭から始められるように
+      var h1 = document.querySelector('header.hero h1');
+      h1.setAttribute('tabindex', '-1');
+      h1.style.outline = 'none';
+      try { h1.focus({ preventScroll: true }); } catch (ignore) {}
+    }
+
+    /** めくらずに予約へ。すっと消す */
+    function leave() {
+      if (!isOpen() || book.classList.contains('is-leaving')) return;
+      if (reduced()) { finish(); return; }
+      book.classList.add('is-leaving');
+      setTimeout(finish, 400);
+    }
+
+    function goTo(i) {
+      i = Math.max(0, Math.min(PAGES, i));
+      var left = i * track.clientWidth;
+      if (track.scrollTo) track.scrollTo({ left: left, behavior: reduced() ? 'auto' : 'smooth' });
+      else track.scrollLeft = left;
+    }
+
+    function update() {
+      ticking = false;
+      if (!isOpen()) return;
+      var w = track.clientWidth || 1;
+      // 透明なページまで来たら、おしまい
+      if (track.scrollLeft >= PAGES * w - 2) { finish(); return; }
+      cur = Math.max(0, Math.min(PAGES, Math.round(track.scrollLeft / w)));
+      prev.disabled = cur === 0;
+      count.textContent = (Math.min(cur, PAGES - 1) + 1) + ' / ' + PAGES;
+    }
+
+    track.addEventListener('scroll', function () {
+      if (!langList.hidden) setLangList(false);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener('resize', function () {
+      // 画面の向きが変わっても、いまのページのまま
+      if (isOpen()) track.scrollLeft = cur * track.clientWidth;
     });
 
-    function finish() {
-      // 欠番があっても詰めて使う（5枚揃っていなくてよい）
-      galleryAvailable = found.filter(function (x) { return !!x; });
-      renderGalleryButton();
+    prev.addEventListener('click', function () { goTo(cur - 1); });
+    next.addEventListener('click', function () { goTo(cur + 1); });
+    document.getElementById('cbBook').addEventListener('click', leave);
+    again.addEventListener('click', function () {
+      open();
+      langBtn.focus();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === 'Escape') {
+        if (!langList.hidden) { setLangList(false); langBtn.focus(); } else leave();
+      } else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
+    });
+    book.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      var now = Date.now();
+      if (now - wheelAt < 700) return;
+      wheelAt = now;
+      goTo(cur + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    // 上へ払う＝下を見たい、ということ。めくらずに予約ページへ
+    track.addEventListener('touchstart', function (e) {
+      touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    track.addEventListener('touchend', function (e) {
+      if (!touch || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touch.x;
+      var dy = e.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (dy < -60 && Math.abs(dy) > Math.abs(dx) * 1.5) leave();
+    }, { passive: true });
+    track.addEventListener('touchcancel', function () { touch = null; }, { passive: true });
+
+    // 言語の一覧
+    function setLangList(show) {
+      langList.hidden = !show;
+      langBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
     }
+    langBtn.addEventListener('click', function () { setLangList(langList.hidden); });
+    book.addEventListener('click', function (e) {
+      if (!langList.hidden && !e.target.closest('#cbLang')) setLangList(false);
+    });
+
+    renderCoverLabels = function () {
+      prev.setAttribute('aria-label', t('prevPage'));
+      next.setAttribute('aria-label', t('nextPage'));
+      langBtn.setAttribute('aria-label', t('langLabel') + ': ' + LANG_LABELS[state.lang]);
+      langList.setAttribute('aria-label', t('langLabel'));
+      document.getElementById('cbLangLabel').textContent = LANG_LABELS[state.lang];
+      langList.innerHTML = '';
+      SUPPORTED_LANGS.forEach(function (lang) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = LANG_LABELS[lang];
+        b.lang = lang;
+        if (lang === state.lang) { b.classList.add('active'); b.setAttribute('aria-current', 'true'); }
+        b.addEventListener('click', function () {
+          setLang(lang);
+          setLangList(false);
+          langBtn.focus();
+        });
+        langList.appendChild(b);
+      });
+    };
+    renderCoverLabels();
+
+    if (isOpen()) open();
+    // 表紙を出せる端末なら、あとから見返せるようにする
+    else if (window.CSS && CSS.supports && CSS.supports('scroll-snap-type', 'x mandatory')) again.classList.remove('hidden');
   }
 
   /** ボタンを描き直す。言語切替でも文言を追従させる */
   function renderGalleryButton() {
     if (!el.gallerySlot) return;
     el.gallerySlot.innerHTML = '';
-    if (!galleryAvailable.length) return;
+    if (!GALLERY_PHOTOS.length) return;
 
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -3698,28 +4036,8 @@
     el.gallerySlot.appendChild(btn);
   }
 
-  /**
-   * ネイルチップの見本が実在するか調べる。
-   * 調べ終わったら、選択欄を作り直して見本ボタンを出す（欄は先にできているため）。
-   */
-  function setupNailPhotos() {
-    var pending = NAIL_PHOTOS.length;
-    var found = [];
-    NAIL_PHOTOS.forEach(function (src, i) {
-      var probe = new Image();
-      probe.onload = function () { found[i] = src; if (--pending === 0) finish(); };
-      probe.onerror = function () { if (--pending === 0) finish(); };
-      probe.src = src;
-    });
-    function finish() {
-      nailAvailable = found.filter(function (x) { return !!x; });
-      if (nailAvailable.length) renderOptions();
-    }
-  }
-
-  setupGallery();
-  setupNailPhotos();
-  setupIntroSlides();
+  renderGalleryButton();
+  setupCover();
 
   /** 参加人数（来店する人の合計） */
   function renderPeopleOptions() {
@@ -3867,7 +4185,7 @@
         info.appendChild(metaEl);
       }
       // ネイルチップの見本。画像が1枚も無ければボタンは出さない
-      if (id === 'nailTip' && nailAvailable.length) {
+      if (id === 'nailTip' && NAIL_PHOTOS.length) {
         var sampleBtn = document.createElement('button');
         sampleBtn.type = 'button';
         sampleBtn.className = 'option-sample-btn';
@@ -4128,7 +4446,15 @@
     el.slotGrid.innerHTML = '';
     el.noSlotMsg.classList.add('hidden');
 
-    if (!state.selectedMenu || !state.selectedDate) return;
+    // プランを選ぶまでは枠を出せない。空白のままだと壊れて見えるので、そう書く（2026-12-28）
+    if (!state.selectedMenu) {
+      var hint = document.createElement('p');
+      hint.className = 'field-hint slot-hint';
+      hint.textContent = t('errNeedMenu');
+      el.slotGrid.appendChild(hint);
+      return;
+    }
+    if (!state.selectedDate) return;
 
     // 枠の長さと受付開始日は、いちばん長い／厳しいプランに合わせる
     var menu = state.menus[occupancyMenuId()] || state.menus[state.selectedMenu];

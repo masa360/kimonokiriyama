@@ -809,7 +809,7 @@
   <div class="card">
     <h2 data-i18n="contactTitle">お問い合わせ</h2>
     <p id="phoneOut"></p>
-    <a class="back-link" href="./" data-i18n="backToBooking">予約ページへ戻る</a>
+    <a class="back-link" id="bookLink" href="./?start=book" data-i18n="backToBooking">予約ページへ戻る</a>
   </div>
 
 </main>
@@ -1044,6 +1044,8 @@
     var phoneText = SALON_PHONE + '（' + t('phoneLabelFront') + '）';
     document.getElementById('phoneOut').textContent = phoneText;
     document.getElementById('footerPhone').textContent = phoneText;
+    // 予約ページへ、いまの言語を引き継ぐ。表紙は飛ばす
+    document.getElementById('bookLink').href = './?lang=' + encodeURIComponent(state.lang) + '&start=book';
   }
 
   function renderLangSwitch() {

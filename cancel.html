@@ -800,7 +800,7 @@
     <p data-i18n="doneBody">We have sent you a confirmation email. We hope to welcome you another time.</p>
     <p class="msg error hidden" id="doneMailFailed" data-i18n="doneMailFailed">Your booking is cancelled, but we could not send the confirmation email.</p>
     <p class="field-hint hidden" id="doneFee" data-i18n="feeNote">The salon will contact you about how to pay the fee.</p>
-    <a class="back-link" id="bookLink" href="./" data-i18n="bookAgain">Go to the booking page</a>
+    <a class="back-link" id="bookLink" href="./?start=book" data-i18n="bookAgain">Go to the booking page</a>
   </div>
 
   <!-- そのほか（すでに済み・当日・リンクが違う・見つからない・いま手続きできない） -->
@@ -813,7 +813,7 @@
     <h2 data-i18n="contactTitle">Contact</h2>
     <p id="phoneOut"></p>
     <p id="mailOut" class="hidden"></p>
-    <a class="back-link" id="bookLink2" href="./" data-i18n="bookAgain">Go to the booking page</a>
+    <a class="back-link" id="bookLink2" href="./?start=book" data-i18n="bookAgain">Go to the booking page</a>
   </div>
 
 </main>
@@ -1239,7 +1239,7 @@
     } else {
       show('mailOut', false);
     }
-    var book = './?lang=' + encodeURIComponent(state.lang);
+    var book = './?lang=' + encodeURIComponent(state.lang) + '&start=book';   // 表紙を飛ばして、予約ページを開く
     $('bookLink').href = book;
     $('bookLink2').href = book;
   }
