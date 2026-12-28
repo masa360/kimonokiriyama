@@ -817,7 +817,7 @@
     background: linear-gradient(180deg, rgba(20,14,12,0.5) 0%, rgba(20,14,12,0.04) 26%, rgba(20,14,12,0.1) 48%, rgba(20,14,12,0.72) 74%, rgba(20,14,12,0.94) 100%);
   }
   .cb-cover .cb-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px calc(104px + env(safe-area-inset-bottom)); }
-  .cb-lead1 { font-size: 0.95rem; line-height: 1.8; letter-spacing: 0.12em; color: var(--gold-light); }
+  .cb-lead1 { font-size: 0.95rem; line-height: 1.8; letter-spacing: 0.12em; color: #ecd9ab; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75); }
   .cb-lead2 {
     font-size: clamp(1.3rem, 5.8vw, 2rem);
     line-height: 1.6;
@@ -1417,7 +1417,7 @@
 </style>
 <!-- 表紙（横にめくる2枚）を出すか。最初の描画の前に決める（2026-12-28）。
      出さないとき：同じタブで一度見た／ほかのページの「ご予約」から来た（?start=book）／横の吸いつきに対応しない端末／JSなし -->
-<script>try{if(window.CSS&&CSS.supports&&CSS.supports('scroll-snap-type','x mandatory')&&!/[?&]start=book\b/.test(location.search)&&!sessionStorage.getItem('introSeen'))document.documentElement.classList.add('has-cover')}catch(e){}</script>
+<script>(function(){var seen=false;try{seen=!!sessionStorage.getItem('introSeen')}catch(e){}if(!seen&&window.CSS&&CSS.supports&&CSS.supports('scroll-snap-type','x mandatory')&&!/[?&]start=book\b/.test(location.search))document.documentElement.classList.add('has-cover')})()</script>
 <!-- 日本語・中国語の改行を文節の切れ目にそろえる（2026-11-11）。読めなくてもページはふつうに動く -->
 <script src="./js/linebreak.js" defer></script>
 </head>
