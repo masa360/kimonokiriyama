@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- 最初のHTMLの文言は英語。lang もそれに合わせる（開いたあと、言語に応じて JS が書き換える）。
      タイトルも言語ごとに pageTitle で差し替える -->
+<meta name="robots" content="noindex">
 <title>Kimono Experience Booking | Salon BI-BI, KKR Hotel Osaka</title>
 <meta name="description" content="Wear an uchikake, the gorgeous Japanese bridal kimono, and take your own photos in a hotel overlooking Osaka Castle. Couples can pair it with the groom’s montsuki hakama, the most formal Japanese attire. Book at Salon BI-BI, KKR Hotel Osaka. Booking page available in 6 languages.">
 <meta property="og:title" content="Kimono Experience Booking | Salon BI-BI, KKR Hotel Osaka">
@@ -1462,6 +1463,7 @@
   </div>
 </div>
 
+<p style="margin:0;padding:8px 16px;background:#2a2320;color:#fff;font-size:13px;text-align:center">見本です。空き枠は仮のもので、予約は送信されません</p>
 <header class="hero">
   <!-- 扇の線画（ファビコンと同じ意匠）。文字の上に1つだけ置く -->
   <svg class="hero-emblem" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88 22 34a40 40 0 0 1 56 0Z"/><path d="M50 88 32 40M50 88 41 36M50 88 59 36M50 88 68 40"/></g><circle cx="50" cy="88" r="3.5" fill="currentColor"/></svg>
@@ -1811,6 +1813,18 @@
 </footer>
 
 <script>
+/* 見本用：GAS の代わりに、同じ形の答えを返す。予約は受け付けない */
+(function(){
+  var cfg={openTime:'09:00',closeTime:'16:00',closedDays:[],minDaysAhead:3,maxDaysAhead:90,maxPeople:5,maxAttend:6,slotInterval:60,salonPhone:'06-6941-1122',salonEmail:'',sameDayLeadMinutes:120};
+  var menus={taiken:{id:'taiken',prepMinutes:15,shootMinutes:15,occupancyMinutes:45,priceInclTax:22000,minDaysAhead:0},honkaku:{id:'honkaku',prepMinutes:30,shootMinutes:15,occupancyMinutes:60,priceInclTax:49500,minDaysAhead:null}};
+  var options={wig:{id:'wig',priceInclTax:22000,attr:'adultF',maxPerBooking:2},nailTip:{id:'nailTip',priceInclTax:6600,attr:'adultF'}};
+  window.fetch=function(u,o){
+    var r=(o&&o.method==='POST')?{status:'error',code:'PREVIEW'}:{status:'ok',config:cfg,menus:menus,options:options,booked:[],holidays:[]};
+    return new Promise(function(ok){setTimeout(function(){ok({json:function(){return Promise.resolve(r)}})},700)});
+  };
+})();
+</script>
+<script>
 (function () {
   'use strict';
 
@@ -1822,7 +1836,7 @@
   //
   // コードを更新するときは「デプロイを管理」から既存デプロイを編集すること。
   // 「新しいデプロイ」を押すとURLが変わり、ここも直す必要が出る。
-  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzVEvnI5_In7_s1IZyMWR92FMGs1ZKqoOmsctqKaVL6g1DAGpIvXUlCMHnusHR31fLlLA/exec';
+  var GAS_URL = 'preview:none';
 
   var SUPPORTED_LANGS = ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'fr'];
 
@@ -3043,6 +3057,8 @@
     },
   };
 
+  Object.keys(I18N).forEach(function (k) { I18N[k].err_PREVIEW = '見本のページなので、予約は送信されません。 / Preview only. No booking was sent.'; });
+
   /**
    * 追加オプションの名前（2026-10-29）。単価・対象は GAS の doGet が返す options から読む。
    * ここは表示名だけ（値を2か所に持たないため）。
@@ -3269,7 +3285,7 @@
    */
   function sendHit(name) {
     try {
-      if (state.hits[name]) return;
+      return;   // 見本では数えない
       state.hits[name] = true;
       var ua = navigator.userAgent || '';
       if (navigator.webdriver || /bot|crawl|spider|preview|headless/i.test(ua)) return;
